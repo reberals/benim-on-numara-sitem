@@ -162,8 +162,10 @@
       var title = page.title.replace(/^File:/i, "").replace(/_/g, " ");
       if (/\b(weapon|firearm|rifle|pistol|execution|graphic|gore)\b/i.test(title)) return;
       var key = String(page.pageid || title.toLowerCase());
-      if (usedFiles.has(key)) return;
+      var fileKey = "file:" + fold(title.replace(/\.[^.]+$/, ""));
+      if (usedFiles.has(key) || usedFiles.has(fileKey)) return;
       usedFiles.add(key);
+      usedFiles.add(fileKey);
       photos.push({
         title: title,
         source: info.thumburl,
@@ -238,6 +240,11 @@
     });
     if (!headings.length) return;
     var usedFiles = new Set();
+    var coverImage = main.querySelector(".country-cover img");
+    if (coverImage) {
+      var coverFile = (coverImage.getAttribute("src") || "").split("/").pop().replace(/\.[^.]+$/, "");
+      if (coverFile) usedFiles.add("file:" + fold(coverFile.replace(/[-_]+/g, " ")));
+    }
     var observer = ("IntersectionObserver" in window)
       ? new IntersectionObserver(function (entries) {
           entries.forEach(function (entry) {
@@ -293,4 +300,195 @@
     initCountryMobileNav();
     initCountryGalleries();
   });
+})();
+
+
+/* COUNTRY DOSSIER EDITORIAL CLEANUP
+   Removes repeated generic filler, keeps country-specific explanations,
+   reports the unique reading depth, and gives each dossier tab a distinct cover. */
+(function () {
+  "use strict";
+  var index = window.COUNTRY_SEARCH_INDEX || {};
+  var genericStarts = [
+    "A useful country profile connects", "Political institutions determine", "The constitution provides a framework",
+    "An elected parliament may", "The head of state and head", "Federal systems divide", "Local government matters",
+    "Elections are only one", "Political parties organise", "Coalitions may be necessary", "Public administration turns",
+    "Courts interpret laws", "Public budgets reveal", "Corruption controls", "Media freedom and access",
+    "Foreign policy reflects", "International memberships can", "Political conditions change", "Comparing institutions",
+    "To understand politics in", "Daily life in ", "Population patterns influence", "Large urban centres often",
+    "Family structures and intergenerational", "Language is an important part", "Religious practice and personal belief",
+    "Food culture reflects", "Markets, cafés", "Education affects social mobility", "Employment patterns connect",
+    "Transport links influence", "Housing conditions are shaped", "Access to clean water", "Public health depends",
+    "Regional traditions should not", "Migration can change", "Sport, music, literature", "Social inequalities are best examined",
+    "Visitors can show respect", "Taken together, these everyday details", "Independence is best understood",
+    "Political movements often develop", "Different groups may support independence", "Petitions, public debate",
+    "War can disrupt", "Negotiated settlements may define", "Formal declarations do not", "International recognition can",
+    "New states may inherit", "Questions about language", "Neighbouring countries and international",
+    "Historical accounts should distinguish", "Archives, treaties", "Memorials and public holidays", "The effects of independence",
+    "Political leaders, civic", "Understanding the period requires", "War changes a society", "Any account of conflict should",
+    "Disputes over sovereignty", "Different communities may remember", "Civilians often face disruption", "Displacement can reshape",
+    "Conflict can damage roads", "Ceasefires and peace agreements", "Post-conflict reconstruction", "Truth-seeking, archives",
+    "Memorials, museums and remembrance", "International involvement may include", "Border changes and security arrangements",
+    "War economies may", "Children and young people", "Women and minority communities", "Reliable histories compare",
+    "Political language used during", "Understanding the aftermath", "The history of conflict in", "Religious institutions, schools",
+    "Political reforms may expand", "Economic booms and crises", "Historical memory is shaped", "Dates and names are useful",
+    "Historical developments often affect", "International relationships can influence", "Understanding continuity is as important",
+    "An economy is made up", "Employment figures show", "Exports connect producers", "Ports, roads, railways",
+    "Small businesses often", "Tourism can support", "Natural resources can generate", "Energy security depends",
+    "Inflation affects", "Exchange rates influence", "Public debt and government", "Education and vocational training",
+    "Regional inequality can persist", "Reliable economic comparisons", "Informal work may", "Climate risks",
+    "Investment in transport", "Economic policy involves", "Understanding the economy of", "This expanded guide connects",
+    "A balanced interpretation", "The institutional question in", "A useful way to understand", "This chapter connects",
+    "For places beyond", "The local setting around", "The evidence from", "The account of", "The significance of",
+    "A useful comparison", "These episodes provide a map", "Return to the dates", "A useful overview",
+    "The cultural meaning of", "A useful cultural account"
+  ];
+  var genericContains = [
+    "is best understood as a process rather than a single date",
+    "is therefore also a story about citizenship, public authority and the continuing work",
+    "becomes clearer when its local experiences are connected to wider regional and global developments"
+  ];
+  function isGeneric(sentence) {
+    var s = sentence.trim();
+    return genericStarts.some(function (prefix) { return s.indexOf(prefix) === 0; }) ||
+      genericContains.some(function (phrase) { return s.toLowerCase().indexOf(phrase) >= 0; });
+  }
+  function cleanText(value) {
+    var raw = String(value || "").replace(/\s+/g, " ").trim();
+    raw = raw.replace(/^The best details to remember about [^:]+ are often the ones that connect everyday life with place:\s*/i, "");
+    var sentences = raw.split(/(?<=[.!?])\s+/);
+    var seen = new Set(), kept = [];
+    sentences.forEach(function (sentence) {
+      var s = sentence.trim();
+      if (s.length < 2 || isGeneric(s)) return;
+      var key = s.toLocaleLowerCase().replace(/[“”‘’]/g, "'").replace(/\s+/g, " ");
+      if (seen.has(key)) return;
+      seen.add(key);
+      kept.push(s);
+    });
+    return kept.join(" ");
+  }
+  function meaningfulCount(slug) {
+    var seen = new Set();
+    (index[slug] || []).forEach(function (entry) {
+      cleanText(entry.x).split(/(?<=[.!?])\s+/).forEach(function (sentence) {
+        var s = sentence.trim();
+        if (s.length > 44) seen.add(s.toLocaleLowerCase().replace(/\s+/g, " "));
+      });
+    });
+    return seen.size;
+  }
+
+  var VISUALS = {
+    abd:["assets/photos/new-york.jpg","assets/wp/american-landmarks.jpg","assets/wp/world-cuisine.jpg"],
+    arjantin:["assets/photos/iguazu.jpg","assets/photos/rio.jpg","assets/wp/world-cuisine.jpg"],
+    avustralya:["assets/photos/sidney.jpg","assets/photos/queenstown.jpg","assets/wp/world-cuisine.jpg"],
+    bae:["assets/photos/dubai.jpg","assets/wp/auto-industry.jpg","assets/wp/tropical-lagoon.jpg"],
+    biryabirlesik:["assets/photos/londra.jpg","assets/photos/paris.jpg","assets/wp/world-cuisine.jpg"],
+    brezilya:["assets/photos/rio.jpg","assets/wp/american-landmarks.jpg","assets/wp/world-cuisine.jpg"],
+    cekya:["assets/photos/prag.jpg","assets/wp/paris-boulevard.jpg","assets/wp/world-cuisine.jpg"],
+    ekvador:["assets/photos/galapagos.jpg","assets/wp/volcanic-islands.jpg","assets/wp/world-cuisine.jpg"],
+    filipinler:["assets/photos/palawan.jpg","assets/wp/tropical-lagoon.jpg","assets/wp/asian-cuisine.jpg"],
+    fransa:["assets/photos/paris.jpg","assets/wp/paris-boulevard.jpg","assets/wp/world-cuisine.jpg"],
+    fransizpolinezyasi:["assets/photos/bora-bora.jpg","assets/wp/tropical-lagoon.jpg","assets/wp/world-cuisine.jpg"],
+    guneyafrika:["assets/photos/cape-town.jpg","assets/wp/african-safari.jpg","assets/wp/world-cuisine.jpg"],
+    guneykore:["assets/photos/seul.jpg","assets/wp/kyoto-houses.jpg","assets/wp/asian-cuisine.jpg"],
+    hindistan:["assets/photos/tac-mahal.jpg","assets/wp/bangkok-temple.jpg","assets/wp/world-cuisine.jpg"],
+    hirvatistan:["assets/photos/dubrovnik.jpg","assets/photos/plitvice.jpg","assets/wp/mediterranean-coast.jpg"],
+    ispanya:["assets/photos/barselona.jpg","assets/wp/mediterranean-coast.jpg","assets/wp/world-cuisine.jpg"],
+    isvicre:["assets/photos/matterhorn.jpg","assets/wp/alpine-supercars.jpg","assets/wp/world-cuisine.jpg"],
+    italya:["assets/photos/venedik.jpg","assets/photos/roma.jpg","assets/wp/italian-food.jpg"],
+    izlanda:["assets/photos/reykjavik.jpg","assets/wp/nordic-aurora.jpg","assets/wp/norway-fjord.jpg"],
+    japonya:["assets/photos/kyoto.jpg","assets/photos/tokyo.jpg","assets/wp/asian-cuisine.jpg"],
+    kanada:["assets/photos/banff.jpg","assets/photos/moraine.jpg","assets/wp/world-cuisine.jpg"],
+    kuba:["assets/photos/havana.jpg","assets/wp/american-landmarks.jpg","assets/wp/world-cuisine.jpg"],
+    maldivler:["assets/photos/maldivler.jpg","assets/wp/tropical-lagoon.jpg","assets/wp/world-cuisine.jpg"],
+    meksika:["assets/photos/meksika.jpg","assets/photos/grand-canyon.jpg","assets/wp/world-cuisine.jpg"],
+    misir:["assets/photos/kahire.jpg","assets/wp/egypt-pyramids.jpg","assets/wp/world-cuisine.jpg"],
+    norvec:["assets/photos/geiranger.jpg","assets/wp/norway-fjord.jpg","assets/wp/nordic-aurora.jpg"],
+    peru:["assets/photos/machu-picchu.jpg","assets/wp/machu-picchu-andes.jpg","assets/wp/world-cuisine.jpg"],
+    seyseller:["assets/photos/seyseller.jpg","assets/wp/tropical-lagoon.jpg","assets/wp/world-cuisine.jpg"],
+    singapur:["assets/photos/singapur.jpg","assets/wp/auto-industry.jpg","assets/wp/asian-cuisine.jpg"],
+    tanzanya:["assets/photos/serengeti.jpg","assets/wp/african-safari.jpg","assets/wp/world-cuisine.jpg"],
+    tayland:["assets/photos/bangkok.jpg","assets/wp/bangkok-temple.jpg","assets/wp/asian-cuisine.jpg"],
+    turkiye:["assets/photos/kapadokya.jpg","assets/photos/istanbul.jpg","assets/wp/turkish-food.jpg"],
+    urdun:["assets/photos/petra.jpg","assets/wp/petra-canyon.jpg","assets/wp/moroccan-riad.jpg"],
+    vietnam:["assets/photos/halong.jpg","assets/wp/bangkok-temple.jpg","assets/wp/asian-cuisine.jpg"],
+    yenizelanda:["assets/photos/queenstown.jpg","assets/wp/norway-fjord.jpg","assets/wp/world-cuisine.jpg"],
+    yunanistan:["assets/photos/santorini.jpg","assets/wp/mediterranean-coast.jpg","assets/wp/world-cuisine.jpg"],
+    zambiya:["assets/photos/victoria-falls.jpg","assets/wp/african-safari.jpg","assets/wp/world-cuisine.jpg"],
+    zimbabwe:["assets/photos/victoria-falls.jpg","assets/wp/african-safari.jpg","assets/wp/world-cuisine.jpg"],
+    endonezya:["assets/photos/bali.jpg","assets/wp/tropical-lagoon.jpg","assets/wp/asian-cuisine.jpg"],
+    fas:["assets/photos/marakes.jpg","assets/wp/moroccan-riad.jpg","assets/wp/world-cuisine.jpg"]
+  };
+
+  // Clean the search corpus too, so boilerplate no longer crowds genuine country facts.
+  Object.keys(index).forEach(function (slug) {
+    index[slug] = (index[slug] || []).map(function (entry) {
+      return Object.assign({}, entry, { x: cleanText(entry.x) });
+    }).filter(function (entry) { return entry.x.length > 0; });
+  });
+
+  var main = document.querySelector("main.country-page");
+  if (!main) return;
+  var file = (window.location.pathname.split("/").pop() || "").replace(/\.html$/i, "");
+  var match = file.match(/^(.*)-(history|politics|fun)$/i);
+  if (!match) return;
+  var slug = match[1], pageType = match[2].toLowerCase();
+  var count = meaningfulCount(slug);
+  var cover = main.querySelector(".country-cover img");
+  var visuals = VISUALS[slug];
+  if (cover && visuals) {
+    var position = pageType === "history" ? 0 : (pageType === "politics" ? 1 : 2);
+    cover.src = "./" + visuals[position];
+    cover.removeAttribute("srcset");
+    cover.loading = "eager";
+    cover.decoding = "async";
+    cover.alt = (main.querySelector("h1")?.textContent || "Country") + " — " +
+      (pageType === "history" ? "historical heritage" : pageType === "politics" ? "public institutions and city life" : "culture, food and everyday life");
+    var caption = main.querySelector(".country-cover figcaption");
+    if (caption) caption.textContent = caption.textContent.split("·")[0].trim() + " · " +
+      (pageType === "history" ? "History & heritage" : pageType === "politics" ? "Cities & public life" : "Culture & everyday life");
+    var og = document.querySelector('meta[property="og:image"]');
+    if (og) og.setAttribute("content", "https://riberseyahaticin.com/" + visuals[position]);
+  }
+
+  // Remove generic filler sentence-by-sentence, while retaining country-specific facts.
+  var seenParagraphs = new Set();
+  main.querySelectorAll("p.story-copy").forEach(function (paragraph) {
+    var cleaned = cleanText(paragraph.textContent);
+    if (!cleaned) {
+      paragraph.remove();
+      return;
+    }
+    var key = cleaned.toLocaleLowerCase().replace(/\s+/g, " ");
+    if (seenParagraphs.has(key)) {
+      paragraph.remove();
+      return;
+    }
+    seenParagraphs.add(key);
+    if (cleaned !== paragraph.textContent.replace(/\s+/g, " ").trim()) {
+      paragraph.textContent = cleaned;
+    }
+  });
+  main.querySelectorAll(".editorial-expansion").forEach(function (block) {
+    if (!block.querySelector("p.story-copy")) block.remove();
+  });
+  main.querySelectorAll(".story-section").forEach(function (section) {
+    if (!section.querySelector("p.story-copy")) section.remove();
+  });
+
+  var facts = main.querySelector(".country-facts");
+  if (facts && !main.querySelector(".country-depth-note")) {
+    var note = document.createElement("aside");
+    note.className = "country-depth-note";
+    note.setAttribute("aria-label", "Country dossier reading depth");
+    var strong = document.createElement("strong");
+    strong.textContent = count.toLocaleString() + " distinct country-specific notes";
+    var detail = document.createElement("span");
+    detail.textContent = "Across history, political institutions, society, economy, culture and daily life — organised in the three linked country chapters.";
+    note.appendChild(strong);
+    note.appendChild(detail);
+    facts.insertAdjacentElement("afterend", note);
+  }
 })();
