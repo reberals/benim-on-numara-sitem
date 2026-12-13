@@ -24,7 +24,7 @@
     img.dataset.fallbackBound = "1";
     img.addEventListener("error", () => {
       const id = img.dataset.photo;
-      const fallback = id ? themedFallback(id) : GENERIC;
+      const fallback = img.dataset.fallbackSrc || (id ? themedFallback(id) : GENERIC);
       if (img.dataset.fellBack === "1" || img.getAttribute("src") === fallback) {
         img.style.visibility = "hidden";
         return;
