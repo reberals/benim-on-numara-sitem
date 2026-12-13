@@ -451,6 +451,16 @@
       (pageType === "history" ? "History & heritage" : pageType === "politics" ? "Cities & public life" : "Culture & everyday life");
     var og = document.querySelector('meta[property="og:image"]');
     if (og) og.setAttribute("content", "https://riberseyahaticin.com/" + visuals[position]);
+    var twitterImage = document.querySelector('meta[name="twitter:image"]');
+    if (twitterImage) twitterImage.setAttribute("content", "https://riberseyahaticin.com/" + visuals[position]);
+    var structured = main.querySelector('script[type="application/ld+json"]');
+    if (structured) {
+      try {
+        var articleData = JSON.parse(structured.textContent);
+        articleData.image = "https://riberseyahaticin.com/" + visuals[position];
+        structured.textContent = JSON.stringify(articleData);
+      } catch (_) {}
+    }
   }
 
   // Remove generic filler sentence-by-sentence, while retaining country-specific facts.
