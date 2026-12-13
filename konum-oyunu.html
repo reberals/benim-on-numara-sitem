@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Dünyada Neredeyim? — Konum Tahmin Oyunu</title>
+  <meta name="description" content="5.060 konumluk dünya coğrafya oyununda uydu görüntüsüne veya destinasyon fotoğrafına bak, şehri ve ülkeyi bul.">
+  <meta name="theme-color" content="#1f2b2d">
+  <link rel="icon" href="./favicon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./konum-oyunu.css">
+</head>
+<body>
+  <header class="game-header">
+    <a class="game-brand" href="./index.html"><span class="brand-icon">⌖</span><span>World's Most Beautiful Places</span></a>
+    <nav aria-label="Ana menü">
+      <a href="./index.html">Ana sayfa</a>
+      <a href="./countries.html">Ülkeler</a>
+      <a class="nav-active" href="./konum-oyunu.html">Konum oyunu</a>
+    </nav>
+  </header>
+
+  <main class="game-wrap">
+    <section class="game-hero">
+      <div class="hero-copy">
+        <p class="eyebrow">DÜNYA SENİN OYUN ALANIN</p>
+        <h1>Dünyada <em>neredeyim?</em></h1>
+        <p>Bir konuma bırakıldın. Etrafına bak, ipuçlarını çöz ve hangi şehirde ya da ülkede olduğunu bul. Her turda başka bir yer, her oyunda yeni bir rota.</p>
+        <div class="hero-tags"><span>🌍 5.060+ konum</span><span>🧭 245 ülke ve bölge</span><span>⏱️ Süreli turlar</span></div>
+      </div>
+      <div class="hero-globe" aria-hidden="true"><div class="globe-orbit orbit-one"></div><div class="globe-orbit orbit-two"></div><div class="globe-core">🌐</div><span class="globe-pin pin-one">📍</span><span class="globe-pin pin-two">📍</span><span class="globe-pin pin-three">📍</span></div>
+    </section>
+
+    <section class="setup-card" id="setupPanel" aria-labelledby="setupTitle">
+      <div class="section-kicker">OYUNU KUR</div>
+      <h2 id="setupTitle">Nasıl oynamak istersin?</h2>
+      <div class="setting-grid">
+        <div class="setting">
+          <span class="setting-label">Tahmin modu</span>
+          <div class="choice-row" id="modeChoices">
+            <button type="button" class="choice active" data-mode="both">Şehir + ülke</button>
+            <button type="button" class="choice" data-mode="country">Sadece ülke</button>
+            <button type="button" class="choice" data-mode="city">Sadece şehir</button>
+          </div>
+        </div>
+        <div class="setting">
+          <span class="setting-label">Zorluk</span>
+          <div class="choice-row" id="difficultyChoices">
+            <button type="button" class="choice" data-difficulty="easy">Kolay</button>
+            <button type="button" class="choice active" data-difficulty="normal">Dünya</button>
+            <button type="button" class="choice" data-difficulty="expert">Uzman</button>
+          </div>
+          <p class="setting-note">Kolay modda başkentler ve seçili ünlü yerler gelir. Dünya ve Uzman modlarında şehir havuzunun tamamı kullanılır.</p>
+        </div>
+        <div class="setting">
+          <span class="setting-label">Tur sayısı</span>
+          <div class="choice-row" id="roundChoices">
+            <button type="button" class="choice" data-rounds="5">5 tur</button>
+            <button type="button" class="choice active" data-rounds="10">10 tur</button>
+            <button type="button" class="choice" data-rounds="20">20 tur</button>
+            <button type="button" class="choice" data-rounds="0">Sonsuz</button>
+          </div>
+        </div>
+      </div>
+      <div class="setup-bottom">
+        <div class="highscore-line"><span class="trophy">🏆</span><span>En iyi skorun</span><strong id="bestScore">0</strong></div>
+        <button type="button" class="primary-btn" id="startGame">Oyuna başla <span aria-hidden="true">→</span></button>
+      </div>
+    </section>
+
+    <section class="game-board" id="gamePanel" hidden aria-live="polite">
+      <div class="score-strip">
+        <div class="score-stat"><small>TUR</small><strong id="roundValue">1 / 10</strong></div>
+        <div class="score-stat"><small>PUAN</small><strong id="scoreValue">0</strong></div>
+        <div class="score-stat"><small>DOĞRU SERİ</small><strong id="streakValue">0 🔥</strong></div>
+        <div class="score-stat timer-stat"><small>KALAN SÜRE</small><strong id="timerValue">45</strong><div class="timer-track"><span id="timerBar"></span></div></div>
+      </div>
+
+      <div class="play-layout">
+        <section class="scene-card">
+          <div class="scene-topline"><span><i class="live-dot"></i> GİZLİ KONUM</span><span id="sceneType">UYDU GÖRÜNÜMÜ</span></div>
+          <div class="scene-frame" id="sceneFrame">
+            <div class="scene-loading"><span class="loading-mark">⌖</span><span>Konum hazırlanıyor…</span></div>
+          </div>
+          <div class="scene-footer">
+            <p id="sceneCaption">Haritayı incele. Sokaklar, kıyı çizgileri ve arazi şekilleri sana ipucu verebilir.</p>
+            <a id="streetViewLink" href="#" target="_blank" rel="noopener">Street View'i aç ↗</a>
+          </div>
+        </section>
+
+        <aside class="answer-card">
+          <div class="answer-heading"><span class="answer-icon">🧭</span><div><p class="section-kicker">SIRADAKİ KEŞİF</p><h2>Tahminini yap</h2></div></div>
+          <p class="answer-intro">Gördüğün yer hangi şehirde veya ülkede? Cevabını yaz ve puanını topla.</p>
+          <form id="guessForm">
+            <label class="field" id="cityField">
+              <span>Şehir veya yer</span>
+              <input id="cityGuess" name="city" type="text" placeholder="Örn. Kyoto" autocomplete="off" spellcheck="false">
+            </label>
+            <label class="field" id="countryField">
+              <span>Ülke</span>
+              <input id="countryGuess" name="country" type="text" list="countryOptions" placeholder="Örn. Japonya" autocomplete="off" spellcheck="false">
+              <datalist id="countryOptions"></datalist>
+            </label>
+            <button class="primary-btn submit-btn" id="submitGuess" type="submit">Tahmini gönder <span aria-hidden="true">→</span></button>
+          </form>
+          <div class="answer-actions">
+            <button type="button" class="subtle-btn" id="hintBtn">💡 İpucu al <span id="hintCount">0/3</span></button>
+            <button type="button" class="subtle-btn" id="skipBtn">Pas geç ↷</button>
+          </div>
+          <div class="hint-box" id="hintBox" hidden></div>
+          <div class="result-box" id="resultBox" hidden>
+            <div class="result-title" id="resultTitle"></div>
+            <p id="resultText"></p>
+            <button type="button" class="primary-btn next-btn" id="nextBtn">Sonraki konum <span aria-hidden="true">→</span></button>
+          </div>
+        </aside>
+      </div>
+      <button type="button" class="exit-btn" id="exitGame">← Oyun ayarlarına dön</button>
+    </section>
+
+    <section class="howto">
+      <div><p class="section-kicker">NASIL OYNANIR?</p><h2>Detayları fark et.<br><em>Dünyayı çöz.</em></h2></div>
+      <div class="howto-steps">
+        <article><span>01</span><div><h3>Konumu incele</h3><p>Uydu görüntüsünden kıyıları, yolları ve coğrafi şekilleri oku. Bazı turlarda sitedeki destinasyon fotoğrafları çıkar.</p></div></article>
+        <article><span>02</span><div><h3>Tahminini yaz</h3><p>Şehir/yer ve ülke tahminlerini gir. İsimlerde büyük-küçük harf ve aksan farkları dikkate alınmaz.</p></div></article>
+        <article><span>03</span><div><h3>Puanını yükselt</h3><p>Doğru cevap, kalan süre ve kesintisiz doğru serisi puan kazandırır. İpuçları puanını biraz azaltır.</p></div></article>
+      </div>
+    </section>
+
+    <footer class="game-footer">
+      <p>Konum havuzu: 5.000 şehir + sitenin 60 destinasyonu. Şehir koordinatları GeoNames tabanlı <a href="https://github.com/joelacus/world-cities" target="_blank" rel="noopener">World Cities</a> veri setinden (CC BY 4.0); ülke adları <a href="https://github.com/umpirsky/country-list" target="_blank" rel="noopener">Country List</a> kaynağından alınmıştır.</p>
+      <a href="./index.html">World's Most Beautiful Places ana sayfası</a>
+    </footer>
+  </main>
+
+  <script src="./konum-verileri.js"></script>
+  <script src="./konum-oyunu.js"></script>
+</body>
+</html>
