@@ -66,7 +66,7 @@
   function optimizedImageUrl(source, width, height) {
     return "https://wsrv.nl/?url=" + encodeURIComponent(source) +
       "&w=" + (width || 720) + "&h=" + (height || 480) +
-      "&fit=cover&output=webp&q=78&maxage=1y";
+      "&fit=cover&output=webp&q=78&maxage=1y&default=1";
   }
   function initCountryMobileNav() {
     var header = document.querySelector(".topbar");
