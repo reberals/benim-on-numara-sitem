@@ -63,6 +63,9 @@
 /* Country photo galleries: three topic-matched, deduplicated Commons images per section. */
 (function () {
   "use strict";
+  function fold(value) {
+    return String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().replace(/[^a-z0-9\\s-]/g, " ").replace(/\\s+/g, " ").trim();
+  }
   function optimizedImageUrl(source, width, height) {
     return "https://wsrv.nl/?url=" + encodeURIComponent(source) +
       "&w=" + (width || 720) + "&h=" + (height || 480) +
