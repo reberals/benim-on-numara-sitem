@@ -25,7 +25,7 @@
   };
   const PLACES = RAW.map(function (r) {
     const c = COUNTRIES[r[1]] || [r[1],r[1],"Dünya"];
-    return {name:r[0],iso:r[1],lat:Number(r[2]),lng:Number(r[3]),capital:r[4]===1,kind:r[5],img:r[6]||"",aliases:(r[7]||"").split("|").filter(Boolean),country:c[0],english:c[1],region:c[2]};
+    return {name:r[0],iso:r[1],lat:Number(r[2]),lng:Number(r[3]),capital:r[4]===1,kind:r[5],img:r[6]||"",aliases:(r[7]||"").split("|").filter(Boolean),countryAliases:(r[8]||"").split("|").filter(Boolean),country:c[0],english:c[1],region:c[2]};
   }).filter(p => p.name && Number.isFinite(p.lat) && Number.isFinite(p.lng));
   const state = {mode:"both",difficulty:"normal",limit:10,round:0,score:0,streak:0,time:45,hints:0,target:null,answered:false,timer:null,pool:[],best:0};
   try { state.best = Number(localStorage.getItem("wmbp-geo-best") || 0); } catch (_) {}
@@ -34,6 +34,7 @@
     const v=norm(value);
     if (!v) return false;
     const names=[p.country,p.english].concat(ALIASES[p.iso]||[]);
+    (p.countryAliases||[]).forEach(iso=>{const alt=COUNTRIES[iso];if(alt)names.push(alt[0],alt[1],...(ALIASES[iso]||[]));});
     return names.some(n=>norm(n)===v);
   }
   function cityMatches(value,p) {
