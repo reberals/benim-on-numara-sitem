@@ -58,3 +58,239 @@
   }
   document.addEventListener('DOMContentLoaded',()=>document.querySelectorAll('.country-search-panel').forEach(init));
 })();
+
+
+/* Country photo galleries: three topic-matched, deduplicated Commons images per section. */
+(function () {
+  "use strict";
+  function optimizedImageUrl(source, width, height) {
+    return "https://wsrv.nl/?url=" + encodeURIComponent(source) +
+      "&w=" + (width || 720) + "&h=" + (height || 480) +
+      "&fit=cover&output=webp&q=78&maxage=1y";
+  }
+  function initCountryMobileNav() {
+    var header = document.querySelector(".topbar");
+    var nav = header && header.querySelector(".nav");
+    if (!header || !nav || header.querySelector(".nav-toggle")) return;
+    header.classList.add("mobile-nav-ready");
+    nav.id = nav.id || "site-primary-navigation";
+    var toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "nav-toggle";
+    toggle.setAttribute("aria-controls", nav.id);
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.setAttribute("aria-label", "Open site navigation");
+    toggle.innerHTML = '<i class="fa-solid fa-bars" aria-hidden="true"></i><span>Menu</span>';
+    function closeMenu() {
+      header.classList.remove("is-menu-open");
+      toggle.setAttribute("aria-expanded", "false");
+      toggle.setAttribute("aria-label", "Open site navigation");
+      toggle.innerHTML = '<i class="fa-solid fa-bars" aria-hidden="true"></i><span>Menu</span>';
+    }
+    toggle.addEventListener("click", function () {
+      var open = !header.classList.contains("is-menu-open");
+      header.classList.toggle("is-menu-open", open);
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.setAttribute("aria-label", open ? "Close site navigation" : "Open site navigation");
+      toggle.innerHTML = open
+        ? '<i class="fa-solid fa-xmark" aria-hidden="true"></i><span>Close</span>'
+        : '<i class="fa-solid fa-bars" aria-hidden="true"></i><span>Menu</span>';
+    });
+    nav.addEventListener("click", function (event) {
+      if (event.target.closest("a")) closeMenu();
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") closeMenu();
+    });
+    header.insertBefore(toggle, nav);
+  }
+
+  function photoSearchContext(heading, pageType) {
+    var h = heading.toLowerCase();
+    var context = "culture landmarks architecture people landscapes";
+    if (/food|cuisine|dish|culinary|meal|drink|market|agriculture|farming/.test(h)) {
+      context = "traditional cuisine local dishes ingredients food market";
+    } else if (/clothing|dress|textile|fashion|costume|weaving/.test(h)) {
+      context = "traditional clothing textile costume craft";
+    } else if (/festival|tradition|custom|culture|music|dance|craft|art|language|daily life/.test(h)) {
+      context = "cultural traditions festival music craft everyday life";
+    } else if (/architecture|building|house|home|city|urban|village|temple|palace|mosque|church/.test(h)) {
+      context = "architecture historic buildings streets heritage";
+    } else if (/nature|landscape|forest|mountain|wildlife|climate|river|coast|island|desert|park|lake/.test(h)) {
+      context = "natural landscapes national parks wildlife geography";
+    } else if (/war|battle|revolution|independence|empire|colon|dynasty|ancient|history|civilization|heritage|reconstruction/.test(h)) {
+      context = "historical heritage monuments museums archival landmarks";
+    } else if (/institution|parliament|government|politic|economy|industry|work|society|authority/.test(h)) {
+      context = "government public institutions city economy society";
+    }
+    if (pageType === "history") context += " historic heritage";
+    if (pageType === "politics") context += " public life institutions";
+    if (pageType === "fun") context += " culture food traditions";
+    return context;
+  }
+
+  async function findCommonsPhotos(country, heading, pageType, usedFiles) {
+    var searchText = (country + " " + heading + " " + photoSearchContext(heading, pageType)).slice(0, 190);
+    var params = new URLSearchParams({
+      action: "query",
+      generator: "search",
+      gsrsearch: searchText,
+      gsrnamespace: "6",
+      gsrwhat: "text",
+      gsrlimit: "30",
+      prop: "imageinfo",
+      iiprop: "url|mime",
+      iiurlwidth: "640",
+      format: "json",
+      origin: "*"
+    });
+    var response = await fetch("https://commons.wikimedia.org/w/api.php?" + params.toString(), {
+      method: "GET",
+      credentials: "omit",
+      referrerPolicy: "no-referrer"
+    });
+    if (!response.ok) throw new Error("Commons image search failed");
+    var payload = await response.json();
+    var pages = Object.values((payload.query && payload.query.pages) || {});
+    var photos = [];
+    pages.forEach(function (page) {
+      if (photos.length >= 3) return;
+      var info = page.imageinfo && page.imageinfo[0];
+      if (!info || !info.thumburl || !page.title) return;
+      var mime = info.thumbmime || info.mime || "";
+      if (mime.indexOf("image/") !== 0 || mime === "image/svg+xml") return;
+      var title = page.title.replace(/^File:/i, "").replace(/_/g, " ");
+      if (/\b(weapon|firearm|rifle|pistol|execution|graphic|gore)\b/i.test(title)) return;
+      var key = String(page.pageid || title.toLowerCase());
+      if (usedFiles.has(key)) return;
+      usedFiles.add(key);
+      photos.push({
+        title: title,
+        source: info.thumburl,
+        page: "https://commons.wikimedia.org/wiki/" + encodeURIComponent(page.title.replace(/ /g, "_"))
+      });
+    });
+    return photos;
+  }
+
+  function renderCountryGallery(gallery, photos, country, headingText) {
+    var grid = document.createElement("div");
+    grid.className = "country-gallery-grid";
+    photos.forEach(function (photo, index) {
+      var figure = document.createElement("figure");
+      figure.className = "country-gallery-card";
+      var link = document.createElement("a");
+      link.href = photo.page;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.className = "country-gallery-image-link";
+      var img = document.createElement("img");
+      img.src = optimizedImageUrl(photo.source, 720, 480);
+      img.dataset.fallbackSrc = photo.source;
+      img.alt = country + " — " + headingText + " — " + photo.title;
+      img.loading = "lazy";
+      img.decoding = "async";
+      img.width = 720;
+      img.height = 480;
+      img.referrerPolicy = "no-referrer";
+      img.addEventListener("error", function () {
+        if (img.dataset.fallbackTried === "1") return;
+        img.dataset.fallbackTried = "1";
+        img.src = photo.source;
+      }, { once: true });
+      link.appendChild(img);
+      var caption = document.createElement("figcaption");
+      var title = document.createElement("span");
+      title.textContent = photo.title.replace(/\.[a-z0-9]{2,5}$/i, "");
+      var source = document.createElement("a");
+      source.href = photo.page;
+      source.target = "_blank";
+      source.rel = "noopener noreferrer";
+      source.textContent = "Wikimedia Commons";
+      caption.appendChild(title);
+      caption.appendChild(source);
+      figure.appendChild(link);
+      figure.appendChild(caption);
+      grid.appendChild(figure);
+    });
+    gallery.textContent = "";
+    gallery.appendChild(grid);
+    gallery.setAttribute("aria-busy", "false");
+    gallery.dataset.state = "loaded";
+    gallery.setAttribute("aria-label", "Three photographs related to " + headingText);
+  }
+
+  function initCountryGalleries() {
+    var main = document.querySelector("main.country-page");
+    if (!main) return;
+    var countryHeading = main.querySelector("h1");
+    var country = countryHeading ? countryHeading.textContent.trim() : document.title.split(" — ")[0];
+    var file = location.pathname.split("/").pop() || "";
+    var pageType = /-history\.html$/i.test(file) ? "history" :
+      (/-politics\.html$/i.test(file) ? "politics" : "fun");
+    var excluded = /what would you like|research sources|keep reading|references|further reading/i;
+    var headings = Array.prototype.slice.call(main.querySelectorAll("h2, h3")).filter(function (heading) {
+      if (!heading.closest("section")) return false;
+      if (heading.closest(".country-search-panel, .country-subnav, .country-links, .country-facts")) return false;
+      if (excluded.test(heading.textContent || "")) return false;
+      if (heading.parentElement.querySelector(":scope > .country-gallery")) return false;
+      return true;
+    });
+    if (!headings.length) return;
+    var usedFiles = new Set();
+    var observer = ("IntersectionObserver" in window)
+      ? new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            observer.unobserve(entry.target);
+            loadGallery(entry.target);
+          });
+        }, { rootMargin: "480px 0px" })
+      : null;
+
+    async function loadGallery(gallery) {
+      if (gallery.dataset.state === "loading" || gallery.dataset.state === "loaded") return;
+      gallery.dataset.state = "loading";
+      gallery.setAttribute("aria-busy", "true");
+      gallery.textContent = "Finding three photographs for this topic…";
+      try {
+        var photos = await findCommonsPhotos(country, gallery.dataset.heading, pageType, usedFiles);
+        if (photos.length < 3) {
+          var more = await findCommonsPhotos(country, gallery.dataset.heading + " " + photoSearchContext(gallery.dataset.heading, pageType) + " landmark", pageType, usedFiles);
+          more.forEach(function (photo) {
+            if (photos.length < 3) photos.push(photo);
+          });
+        }
+        if (photos.length) {
+          renderCountryGallery(gallery, photos, country, gallery.dataset.heading);
+        } else {
+          gallery.textContent = "No matching photographs were returned for this topic.";
+          gallery.dataset.state = "empty";
+          gallery.setAttribute("aria-busy", "false");
+        }
+      } catch (error) {
+        gallery.textContent = "The photo gallery could not be loaded. Check your connection and reload the page.";
+        gallery.dataset.state = "error";
+        gallery.setAttribute("aria-busy", "false");
+      }
+    }
+
+    headings.forEach(function (heading, index) {
+      var gallery = document.createElement("div");
+      gallery.className = "country-gallery";
+      gallery.dataset.heading = heading.textContent.replace(/\s+/g, " ").trim();
+      gallery.dataset.galleryIndex = String(index + 1);
+      gallery.dataset.state = "idle";
+      gallery.setAttribute("role", "group");
+      gallery.setAttribute("aria-label", "Photo gallery: " + gallery.dataset.heading);
+      heading.insertAdjacentElement("afterend", gallery);
+      if (observer) observer.observe(gallery);
+      else loadGallery(gallery);
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    initCountryMobileNav();
+    initCountryGalleries();
+  });
+})();
