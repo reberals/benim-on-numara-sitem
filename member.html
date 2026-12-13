@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="Create a personal travel list, find destinations matched to your budget and season, estimate a trip budget, and receive optional travel culture updates." name="description"/>
+<meta content="#1f2b2d" name="theme-color"/>
+<link href="./favicon.png" rel="icon" type="image/png"/>
+<link href="./favicon.png" rel="apple-touch-icon"/>
+<link href="./manifest.webmanifest" rel="manifest"/>
+<link href="https://fonts.googleapis.com/" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com/" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link crossorigin="anonymous" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" referrerpolicy="no-referrer" rel="stylesheet"/>
+<link href="./style.css" rel="stylesheet"/>
+<title>My Travel Space | World's Most Beautiful Places</title>
+</head>
+<body>
+<header class="topbar">
+<a class="brand" href="./index.html"><span class="brand-mark"><img alt="Site logo" height="28" src="./favicon.png" width="28"/></span><span>World's Most Beautiful Places</span></a>
+<nav aria-label="Pages" class="nav">
+<a href="./index.html#rotalar">Destinations</a><a href="./countries.html">Countries</a><a href="./articles.html">Articles</a>
+<a aria-current="page" href="./member.html">My Travel Space</a><a href="./wallpapers.html">Wallpapers</a><a href="./about.html">About Us</a><a href="./contact.html">Contact Us</a>
+</nav><a class="member-mobile-link" href="./member.html"><i class="fa-solid fa-user-circle"></i> My Travel Space</a>
+</header>
+<main class="guide member-page">
+<p><a href="./index.html">← Back to home</a></p>
+<p class="eyebrow">Your personal travel companion</p>
+<h1>My Travel Space</h1>
+<p class="lede">Save places, build a realistic trip budget, discover destinations that fit your travel style, and receive optional cultural stories and carefully selected travel updates.</p>
+<section class="member-card member-account" id="account">
+<div class="member-card-head"><div><p class="eyebrow">01 — Membership</p><h2>Your account</h2></div><span class="member-status" id="accountStatus">Browsing as a guest</span></div>
+<div class="member-note" hidden="" id="authSetupNote">Google sign-in becomes available after the secure Supabase setup. The travel tools below already work without an account. Follow <a href="./SETUP_MEMBERSHIP.md">the setup guide</a> to connect membership.</div>
+<div id="signedOutPanel">
+<p>Sign in with Google to manage your profile, send a question to the site editor, and choose which updates you want to receive. You can browse and use the tools without signing in. Users under 13 must not create an account; younger users should ask a parent or guardian for help where required.</p>
+<button class="btn btn-primary" id="googleSignIn" type="button"><i class="fa-brands fa-google"></i> Continue with Google</button>
+<p class="member-small">We use Google only to verify your sign-in and receive basic profile details such as your name and email address. We do not ask for your Google password.</p>
+</div>
+<div hidden="" id="signedInPanel">
+<div class="member-userline"><div class="member-avatar" id="memberAvatar">T</div><div><strong id="memberName">Traveler</strong><span id="memberEmail"></span></div><button class="btn btn-ghost btn-small" id="signOut" type="button">Sign out</button></div>
+<div class="member-preferences" id="preferences">
+<h3>Choose your updates</h3>
+<p class="member-small">All subscriptions are optional and off until you turn them on. You can change these settings at any time.</p>
+<label class="member-toggle"><input data-pref="email_culture" type="checkbox"/> <span><b>Email: cultures &amp; traditions</b><small>New cultural guides, local customs, festivals and food stories.</small></span></label>
+<label class="member-toggle"><input data-pref="email_news" type="checkbox"/> <span><b>Email: travel news &amp; destination updates</b><small>Editorially selected destination news and important travel information.</small></span></label>
+<label class="member-toggle"><input data-pref="push_culture" type="checkbox"/> <span><b>Browser notifications: cultures &amp; traditions</b><small>Short notifications from this site when you allow browser notifications.</small></span></label>
+<label class="member-toggle"><input data-pref="push_news" type="checkbox"/> <span><b>Browser notifications: travel news</b><small>Occasional updates published by the site editor.</small></span></label>
+<div class="member-actions"><button class="btn btn-primary btn-small" id="savePreferences" type="button">Save preferences</button><button class="btn btn-ghost btn-small" id="enablePush" type="button"><i class="fa-regular fa-bell"></i> Enable browser notifications</button><button class="btn btn-ghost btn-small" id="disablePush" type="button">Disable on this device</button></div>
+<p class="member-small" id="pushStatus" role="status">Browser notifications require HTTPS and your permission. On some phones, the site may need to be added to the home screen first.</p>
+</div>
+<form class="contact member-question" id="questionForm">
+<h3>Ask the editor</h3><p>Send a question, correction or destination suggestion. Your message is saved securely and forwarded to the site owner.</p>
+<label>Subject <select name="topic" required=""><option value="Travel question">Travel question</option><option value="Destination suggestion">Destination suggestion</option><option value="Correction or update">Correction or update</option><option value="Culture or history question">Culture or history question</option><option value="Privacy request">Privacy request</option></select></label>
+<label>Your message <textarea maxlength="5000" minlength="10" name="message" placeholder="What would you like to know? Please include the country or destination when relevant." required="" rows="5"></textarea></label>
+<label class="member-consent"><input name="message_consent" required="" type="checkbox"/> <span>I understand that my message and account email will be stored securely and forwarded to the site editor so they can reply. I have read the <a href="./privacy.html">Privacy Policy</a>.</span></label>
+<button class="btn btn-primary" type="submit"><i class="fa-solid fa-paper-plane"></i> Send question</button><p class="member-small" id="questionStatus" role="status"></p>
+</form>
+</div>
+</section>
+<section class="member-card" id="route-quiz">
+<div class="member-card-head"><div><p class="eyebrow">02 — Personal recommendations</p><h2>Find your route</h2></div><i class="fa-solid fa-compass member-section-icon"></i></div>
+<p>Choose a budget, travel season and the kind of experience you enjoy. The tool ranks three destinations from the site's destination collection.</p>
+<form class="member-tool-grid" id="routeForm">
+<label>Approximate trip budget per person (excluding international flights)
+        <select name="budget"><option value="value">Value — under US$1,000</option><option selected="" value="mid">Comfortable — US$1,000–2,500</option><option value="premium">Flexible — over US$2,500</option></select>
+</label>
+<label>When would you like to travel?
+        <select id="routeMonth" name="month"></select>
+</label>
+<label>What interests you most?
+        <select name="style"><option value="sea">Sea, islands &amp; beaches</option><option value="history">History, architecture &amp; culture</option><option value="nature">Nature, mountains &amp; wildlife</option></select>
+</label>
+<div class="member-submit"><button class="btn btn-primary" type="submit"><i class="fa-solid fa-wand-magic-sparkles"></i> Suggest my 3 destinations</button></div>
+</form>
+<div aria-live="polite" class="member-results" id="routeResults"><p class="member-empty">Your three destination matches will appear here.</p></div>
+<p class="member-small">Recommendations are based on destination categories and the site's seasonal notes. They are inspiration, not a guarantee of weather, safety, entry permission or current prices.</p>
+</section>
+<section class="member-card" id="budget-tool">
+<div class="member-card-head"><div><p class="eyebrow">03 — Trip planning</p><h2>Travel budget calculator</h2></div><i class="fa-solid fa-calculator member-section-icon"></i></div>
+<p>Estimate the main trip costs. The starting figures are editable planning assumptions, not live flight or hotel quotes.</p>
+<form class="member-tool-grid" id="budgetForm">
+<label>Destination <select id="budgetDestination" name="destination"></select></label>
+<label>Travelers <input max="12" min="1" name="people" required="" type="number" value="2"/></label>
+<label>Nights <input max="60" min="1" name="nights" required="" type="number" value="7"/></label>
+<label>Return flight per person (USD) <input min="0" name="flight" required="" step="10" type="number" value="450"/></label>
+<label>Accommodation per room / night (USD) <input min="0" name="hotel" required="" step="5" type="number" value="100"/></label>
+<label>Food per person / day (USD) <input min="0" name="food" required="" step="1" type="number" value="35"/></label>
+<label>Local transport per person / day (USD) <input min="0" name="transport" required="" step="1" type="number" value="15"/></label>
+<label>Activities per person / day (USD) <input min="0" name="activities" required="" step="1" type="number" value="20"/></label>
+<div class="member-submit"><button class="btn btn-primary" type="submit"><i class="fa-solid fa-equals"></i> Calculate estimate</button></div>
+</form>
+<div aria-live="polite" class="member-budget-result" id="budgetResult"><p class="member-empty">Choose a destination and calculate your estimated total.</p></div>
+<p class="member-small">Amounts are shown in US dollars. The starter values are broad illustrative ranges for planning only; check current prices, exchange rates, baggage fees, taxes and local costs before booking. The accommodation estimate assumes up to two people per room.</p>
+</section>
+<section class="member-card" id="bucket-list">
+<div class="member-card-head"><div><p class="eyebrow">04 — Your saved places</p><h2>My travel list</h2></div><span class="member-count" id="bucketCount">0 saved</span></div>
+<p>Keep a private list of places you want to visit and mark the ones you have explored. Guests save this list on this device. When you sign in, it syncs privately to your account and can follow you to another device.</p>
+<form class="member-add-row" id="bucketForm"><label class="sr-only" for="bucketDestination">Choose a destination</label><select id="bucketDestination" name="destination"></select><button class="btn btn-primary" type="submit"><i class="fa-solid fa-plus"></i> Add to my list</button></form>
+<p class="member-small" id="bucketSyncStatus" role="status">Guest list is saved on this device. Sign in to sync it across devices.</p><div class="member-bucket-list" id="bucketItems"><p class="member-empty">Your travel list is empty. Add a destination to get started.</p></div>
+</section>
+<section class="member-card" id="updates">
+<div class="member-card-head"><div><p class="eyebrow">05 — From the editor</p><h2>Culture &amp; travel updates</h2></div><i class="fa-regular fa-newspaper member-section-icon"></i></div>
+<p>Read the latest editorial updates published for members. Every news item should include a source link; cultural stories may link to museums, heritage bodies or local institutions.</p>
+<div class="member-updates-feed" id="updatesFeed"><p class="member-empty">Published updates will appear here when the site owner connects the member system and posts an update.</p></div>
+<div class="member-small">Want to receive updates? Sign in and switch on your preferred email or browser notification settings above. No notifications are sent without your opt-in.</div>
+</section>
+<section class="member-card member-admin" hidden="" id="editorPanel">
+<div class="member-card-head"><div><p class="eyebrow">Private editor tools</p><h2>Publish a member update</h2></div><span class="member-status">Editor account</span></div>
+<p>Publish a sourced cultural story or travel news item. Only the configured administrator email can publish; the server checks this independently of the browser interface.</p>
+<form class="contact" id="publishForm">
+<label>Update type <select name="category"><option value="culture">Culture &amp; traditions</option><option value="news">Travel news</option></select></label>
+<label>Title <input maxlength="120" name="title" required=""/></label>
+<label>Short summary <textarea maxlength="300" name="summary" required="" rows="2"></textarea></label>
+<label>Full update <textarea maxlength="6000" name="body" required="" rows="7"></textarea></label>
+<label>Source URL <input name="source_url" placeholder="https://official-source.example/..." required="" type="url"/></label>
+<button class="btn btn-primary" type="submit"><i class="fa-solid fa-bullhorn"></i> Publish and notify opted-in members</button><p class="member-small" id="publishStatus" role="status"></p>
+</form>
+</section>
+<p class="member-legal">Membership is optional. See the <a href="./privacy.html">Privacy Policy</a> and <a href="./terms.html">Terms of Use</a>. Do not submit sensitive personal information in questions.</p>
+</main>
+<footer class="footer"><div><p class="footer-brand"><i class="fa-solid fa-compass"></i> World's Most Beautiful Places</p><p>All rights reserved — World's Most Beautiful Places.</p></div><nav class="footer-links"><a href="./countries.html">Countries</a><a href="./articles.html">Articles</a><a href="./about.html">About Us</a><a href="./contact.html">Contact</a><a href="./privacy.html">Privacy</a><a href="./terms.html">Terms</a></nav></footer>
+<script src="./app-config.js"></script><script src="./data.js"></script><script src="./member.js" type="module"></script>
+</body>
+</html>

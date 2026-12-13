@@ -1,0 +1,7 @@
+project_id = "replace-with-your-supabase-project-ref"
+
+[functions.send-question]
+verify_jwt = true
+
+[functions.publish-update]
+verify_jwt = true

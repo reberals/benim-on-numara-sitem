@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://riberseyahaticin.com/sitemap.xml

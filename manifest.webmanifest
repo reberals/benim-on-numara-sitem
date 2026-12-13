@@ -1,0 +1,18 @@
+{
+  "name": "World's Most Beautiful Places",
+  "short_name": "World Places",
+  "description": "Travel guides, destination planning and a personal travel list.",
+  "start_url": "./member.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3eee4",
+  "theme_color": "#1f2b2d",
+  "icons": [
+    {
+      "src": "./favicon.png",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
