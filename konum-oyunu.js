@@ -92,6 +92,7 @@
   function startGame() {
     clearInterval(state.timer);
     state.pool=getPool(); state.round=0; state.score=0; state.streak=0;
+    $("endPanel").hidden=true;
     $("setupPanel").hidden=true; $("gamePanel").hidden=false;
     updateModeFields(); nextRound();
     window.scrollTo({top:0,behavior:"smooth"});
@@ -151,7 +152,6 @@
     $("streakValue").textContent=state.streak+" 🔥";
     $("timerValue").textContent=state.time+" sn";
     $("timerBar").style.width=(state.time/45*100)+"%";
-    $("timerStat")?.classList.toggle("low",state.time<=10);
     document.querySelector(".timer-stat").classList.toggle("low",state.time<=10);
   }
   function calcPoints() {
@@ -214,13 +214,10 @@
     const best=Math.max(state.best,state.score);
     if(best>state.best){state.best=best;try{localStorage.setItem("wmbp-geo-best",String(best));}catch(_){}}
     $("bestScore").textContent=state.best.toLocaleString("tr-TR");
-    $("gamePanel").innerHTML=
-      '<div class="setup-card end-card"><p class="section-kicker">OYUN TAMAMLANDI</p><h2>Harika bir dünya turuydu!</h2><p class="end-score">'+state.score.toLocaleString("tr-TR")+' <small>puan</small></p><p class="end-copy">En iyi skorun: <strong>'+state.best.toLocaleString("tr-TR")+'</strong> · '+(state.round-1)+' tur tamamlandı.</p><button type="button" class="primary-btn" id="playAgain">Yeniden oyna →</button></div>';
-    $("playAgain").addEventListener("click",()=>{ $("gamePanel").innerHTML=gameMarkup; $("gamePanel").hidden=true; $("setupPanel").hidden=false; bindDynamicButtons(); });
-  }
-  const gameMarkup=$("gamePanel").innerHTML;
-  function bindDynamicButtons(){
-    const btn=$("playAgain"); if(btn)btn.addEventListener("click",startGame);
+    $("gamePanel").hidden=true;
+    $("endPanel").hidden=false;
+    $("finalScore").innerHTML=state.score.toLocaleString("tr-TR")+' <small>puan</small>';
+    $("finalCopy").innerHTML='En iyi skorun: <strong>'+state.best.toLocaleString("tr-TR")+'</strong> · '+(state.round-1)+' tur tamamlandı.';
   }
   $("guessForm").addEventListener("submit",e=>{
     e.preventDefault();
@@ -254,6 +251,7 @@
     $("cityGuess").value="";$("countryGuess").value="";
   });
   $("startGame").addEventListener("click",startGame);
+  $("playAgain").addEventListener("click",()=>{$("endPanel").hidden=true;startGame();});
   document.addEventListener("keydown",e=>{
     if(e.key==="Enter"&&state.answered&&$("gamePanel").hidden===false&&$("resultBox").hidden===false&&e.target.tagName!=="BUTTON")nextRound();
   });
