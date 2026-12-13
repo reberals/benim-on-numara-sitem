@@ -1284,3 +1284,153 @@ h2 em, h1 em { font-style: italic; color: var(--accent); font-weight: 400; }
   .story-expansion { padding: .85rem; margin-top: .75rem; }
   .story-expansion .expanded-copy { line-height: 1.75; }
 }
+
+
+/* Country photo galleries — responsive cards with swipeable mobile layout. */
+.country-gallery {
+  margin: 16px 0 26px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgba(251, 248, 242, .72);
+}
+.country-gallery[aria-busy="true"] {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  font-size: .84rem;
+}
+.country-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.country-gallery-card {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--paper-2);
+  border: 1px solid rgba(31,43,45,.08);
+}
+.country-gallery-image-link { display: block; overflow: hidden; background: var(--paper-2); }
+.country-gallery-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  transition: transform .35s ease;
+}
+.country-gallery-card a:hover img { transform: scale(1.035); }
+.country-gallery-card figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 10px 9px;
+  color: var(--ink-2);
+  font-size: .72rem;
+  line-height: 1.35;
+}
+.country-gallery-card figcaption span {
+  overflow-wrap: anywhere;
+  font-weight: 650;
+}
+.country-gallery-card figcaption a {
+  width: fit-content;
+  color: var(--accent-2);
+  font-size: .68rem;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Mobile navigation button and accessible dropdown. */
+.nav-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 8px 13px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: .86rem;
+  font-weight: 700;
+}
+.nav-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+@media (max-width: 700px) {
+  .topbar.mobile-nav-ready {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 14px;
+  }
+  .topbar.mobile-nav-ready .nav-toggle {
+    display: inline-flex;
+    margin-left: auto;
+    flex: none;
+  }
+  .topbar.mobile-nav-ready .nav {
+    display: none;
+    flex: 0 0 100%;
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 3px;
+    padding: 9px 0 3px;
+    border-top: 1px solid var(--line);
+  }
+  .topbar.mobile-nav-ready.is-menu-open .nav { display: flex; }
+  .topbar.mobile-nav-ready .nav a {
+    display: block;
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: .94rem;
+  }
+  .topbar.mobile-nav-ready .member-mobile-link { display: none !important; }
+  .topbar:not(.mobile-nav-ready) .nav {
+    display: flex;
+    flex: 0 0 100%;
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 4px;
+    padding: 4px 0;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+  }
+  .topbar:not(.mobile-nav-ready) .nav a {
+    flex: none;
+    white-space: nowrap;
+    font-size: .82rem;
+    padding: 7px 10px;
+  }
+  .country-gallery-grid {
+    display: flex;
+    overflow-x: auto;
+    gap: 10px;
+    padding-bottom: 5px;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+  }
+  .country-gallery-card {
+    flex: 0 0 min(82%, 330px);
+    scroll-snap-align: start;
+  }
+  .guide.country-page { padding-right: 14px; padding-left: 14px; }
+  .country-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 701px) and (max-width: 1024px) {
+  .country-gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 420px) {
+  .country-gallery { padding: 9px; margin-left: -2px; margin-right: -2px; }
+  .country-gallery-card { flex-basis: 88%; }
+  .guide.country-page h1 { font-size: clamp(2.1rem, 10vw, 3rem); }
+  .country-subnav a { padding: 8px 11px; font-size: .8rem; }
+}
