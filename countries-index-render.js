@@ -89,3 +89,42 @@
   renderChips();
   render();
 })();
+
+
+/* Accessible compact navigation for phones and small tablets. */
+(function () {
+  var header = document.querySelector(".topbar");
+  var nav = header && header.querySelector(".nav");
+  if (!header || !nav || header.querySelector(".nav-toggle")) return;
+  header.classList.add("mobile-nav-ready");
+  nav.id = nav.id || "site-primary-navigation";
+  var toggle = document.createElement("button");
+  toggle.type = "button";
+  toggle.className = "nav-toggle";
+  toggle.setAttribute("aria-controls", nav.id);
+  toggle.setAttribute("aria-expanded", "false");
+  toggle.setAttribute("aria-label", "Open site navigation");
+  toggle.innerHTML = '<i class="fa-solid fa-bars" aria-hidden="true"></i><span>Menu</span>';
+  function closeMenu() {
+    header.classList.remove("is-menu-open");
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.setAttribute("aria-label", "Open site navigation");
+    toggle.innerHTML = '<i class="fa-solid fa-bars" aria-hidden="true"></i><span>Menu</span>';
+  }
+  toggle.addEventListener("click", function () {
+    var open = !header.classList.contains("is-menu-open");
+    header.classList.toggle("is-menu-open", open);
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.setAttribute("aria-label", open ? "Close site navigation" : "Open site navigation");
+    toggle.innerHTML = open
+      ? '<i class="fa-solid fa-xmark" aria-hidden="true"></i><span>Close</span>'
+      : '<i class="fa-solid fa-bars" aria-hidden="true"></i><span>Menu</span>';
+  });
+  nav.addEventListener("click", function (event) {
+    if (event.target.closest("a")) closeMenu();
+  });
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") closeMenu();
+  });
+  header.insertBefore(toggle, nav);
+})();
