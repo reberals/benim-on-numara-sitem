@@ -189,10 +189,10 @@
     if (!frame) return;
     frame.innerHTML = "";
     $("sceneType").textContent = "STREET VIEW";
-    $("sceneCaption").textContent = "Sokak işaretleri, dil, trafik yönü, arazi ve mimari ipuçlarını kullan.";
+    $("sceneCaption").textContent = "Use signs, road direction, language, architecture and landscape clues.";
 
     const iframe = document.createElement("iframe");
-    iframe.title = "Gizli konumun Street View görünümü";
+    iframe.title = "Hidden location Street View panorama";
     iframe.loading = "eager";
     iframe.allow = "fullscreen";
     iframe.referrerPolicy = "strict-origin-when-cross-origin";
@@ -208,7 +208,7 @@
       "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=" +
       encodeURIComponent(place.lat + "," + place.lng);
     $("streetViewLink").href = external;
-    $("streetViewLink").textContent = "Tam ekranda aç ↗";
+    $("streetViewLink").textContent = "Open full screen ↗";
   }
 
   function addSatellite(place, frame) {
@@ -243,7 +243,7 @@
       if (guessMap.scrollWheelZoom) guessMap.scrollWheelZoom.enable();
       guessMap.getContainer().classList.remove("is-locked");
     }
-    $("guessCoords").textContent = "Henüz harita seçilmedi";
+    $("guessCoords").textContent = "No location selected";
     $("submitGuess").disabled = true;
   }
 
@@ -322,8 +322,8 @@
         zIndexOffset: 1000
       }).addTo(guessMap);
       $("guessCoords").textContent =
-        Math.abs(event.latlng.lat).toFixed(1) + "° " + (event.latlng.lat >= 0 ? "K" : "G") +
-        " · " + Math.abs(event.latlng.lng).toFixed(1) + "° " + (event.latlng.lng >= 0 ? "D" : "B");
+          Math.abs(event.latlng.lat).toFixed(1) + "° " + (event.latlng.lat >= 0 ? "N" : "S") +
+          " · " + Math.abs(event.latlng.lng).toFixed(1) + "° " + (event.latlng.lng >= 0 ? "E" : "W");
       $("submitGuess").disabled = false;
     });
 
@@ -356,8 +356,8 @@
       state.guess = { lat: latlng.lat, lng: latlng.lng };
       showGuessMarkerDom(point);
       $("guessCoords").textContent =
-        Math.abs(latlng.lat).toFixed(1) + "° " + (latlng.lat >= 0 ? "K" : "G") +
-        " · " + Math.abs(latlng.lng).toFixed(1) + "° " + (latlng.lng >= 0 ? "D" : "B");
+        Math.abs(latlng.lat).toFixed(1) + "° " + (latlng.lat >= 0 ? "N" : "S") +
+        " · " + Math.abs(latlng.lng).toFixed(1) + "° " + (latlng.lng >= 0 ? "E" : "W");
       $("submitGuess").disabled = false;
     });
   }
@@ -378,8 +378,8 @@
     $("hintCount").textContent = "0/3";
     $("hintBox").hidden = true;
     $("hintBox").textContent = "";
-    $("sceneType").textContent = "TUR " + state.round + " — " +
-      ["Kolay", "Orta", "Dünya", "Zor", "Uzman"][state.round - 1];
+    $("sceneType").textContent = "ROUND " + state.round + " — " +
+      ["Easy", "Medium", "World", "Hard", "Expert"][state.round - 1];
     resetMap();
     showPlace(state.target);
     startClock();
@@ -430,10 +430,10 @@
     const current = Number(hintCount.textContent.split("/")[0] || 0);
     if (current >= 3) return;
     const hint = current === 0
-      ? "Kıta: " + ((COUNTRIES[state.target.iso] || ["", "", "Dünya"])[2])
+      ? "Continent: " + ((COUNTRIES[state.target.iso] || ["", "", "World"])[2])
       : current === 1
-        ? (state.target.lat >= 0 ? "Konum Kuzey Yarımküre'de." : "Konum Güney Yarımküre'de.")
-        : "Yaklaşık enlem: " + Math.round(Math.abs(state.target.lat) / 10) * 10 + "°";
+        ? (state.target.lat >= 0 ? "The location is in the Northern Hemisphere." : "The location is in the Southern Hemisphere.")
+        : "Approximate latitude: " + Math.round(Math.abs(state.target.lat) / 10) * 10 + "°";
     $("hintBox").hidden = false;
     $("hintBox").textContent = hint;
     hintCount.textContent = (current + 1) + "/3";
@@ -449,9 +449,9 @@
     if (!state.guess) {
       state.roundScores.push(0);
       state.score += 0;
-      $("resultTitle").textContent = "Tahmin yapılmadı";
+      $("resultTitle").textContent = "No guess submitted";
       $("resultText").innerHTML =
-        "Doğru konum: <strong>" + state.target.name + "</strong> — " +
+        "Correct location: <strong>" + state.target.name + "</strong> — " +
         ((COUNTRIES[state.target.iso] || ["", state.target.iso])[0]);
       $("resultBox").className = "result-box wrong";
     } else {
@@ -478,12 +478,12 @@
       }
 
       const country = (COUNTRIES[state.target.iso] || ["", state.target.iso, ""])[0];
-      $("resultTitle").textContent = distance < 50 ? "Çok yakın! 🎯" :
-        distance < 500 ? "Harika tahmin!" : distance < 2000 ? "İyi tahmin" : "Uzak bir tahmin";
+      $("resultTitle").textContent = distance < 50 ? "Incredibly close! 🎯" :
+        distance < 500 ? "Excellent guess!" : distance < 2000 ? "Good guess" : "Far from the location";
       $("resultText").innerHTML =
         "<strong>" + state.target.name + "</strong> — " + country + "<br>" +
-        distance.toLocaleString("tr-TR", { maximumFractionDigits: 0 }) + " km uzaklık · +" +
-        points.toLocaleString("tr-TR") + " puan";
+        distance.toLocaleString("en-US", { maximumFractionDigits: 0 }) + " km away · +" +
+        points.toLocaleString("en-US") + " points";
       $("resultBox").className = "result-box";
     }
 
@@ -491,7 +491,7 @@
     $("resultBox").hidden = false;
     $("guessForm").hidden = true;
     $("nextBtn").textContent =
-      state.round >= state.limit ? "Sonuçları gör →" : "Sonraki tur →";
+      state.round >= state.limit ? "View final results →" : "Next round →";
   }
 
   function endGame() {
@@ -507,8 +507,8 @@
     $("finalScore").innerHTML = state.score.toLocaleString("tr-TR") + " <small>puan</small>";
     const average = Math.round(state.score / state.limit);
     $("finalCopy").innerHTML =
-      "5 turda ortalama <strong>" + average.toLocaleString("tr-TR") +
-      "</strong> puan · En iyi skorun: <strong>" + state.best.toLocaleString("tr-TR") + "</strong>";
+      "Average across 5 rounds: <strong>" + average.toLocaleString("en-US") +
+      "</strong> points · Best score: <strong>" + state.best.toLocaleString("en-US") + "</strong>";
   }
 
   function startGame() {
