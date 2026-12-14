@@ -15,6 +15,110 @@
     img: row[6] || ""
   })).filter((p) => p.name && Number.isFinite(p.lat) && Number.isFinite(p.lng));
 
+  const STREET_VIEW_PLACES = [
+    ["Istanbul","TR",41.0082,28.9784,1,"c"],
+    ["London","GB",51.5072,-0.1276,1,"c"],
+    ["Paris","FR",48.8566,2.3522,1,"c"],
+    ["Rome","IT",41.9028,12.4964,1,"c"],
+    ["Madrid","ES",40.4168,-3.7038,1,"c"],
+    ["Barcelona","ES",41.3851,2.1734,1,"c"],
+    ["Lisbon","PT",38.7223,-9.1393,1,"c"],
+    ["Amsterdam","NL",52.3676,4.9041,1,"c"],
+    ["Brussels","BE",50.8503,4.3517,1,"c"],
+    ["Berlin","DE",52.52,13.405,1,"c"],
+    ["Munich","DE",48.1351,11.582,1,"c"],
+    ["Vienna","AT",48.2082,16.3738,1,"c"],
+    ["Zurich","CH",47.3769,8.5417,1,"c"],
+    ["Prague","CZ",50.0755,14.4378,1,"c"],
+    ["Warsaw","PL",52.2297,21.0122,1,"c"],
+    ["Budapest","HU",47.4979,19.0402,1,"c"],
+    ["Athens","GR",37.9838,23.7275,1,"c"],
+    ["Helsinki","FI",60.1699,24.9384,1,"c"],
+    ["Stockholm","SE",59.3293,18.0686,1,"c"],
+    ["Copenhagen","DK",55.6761,12.5683,1,"c"],
+    ["Oslo","NO",59.9139,10.7522,1,"c"],
+    ["Reykjavik","IS",64.1466,-21.9426,1,"c"],
+    ["Dublin","IE",53.3498,-6.2603,1,"c"],
+    ["Edinburgh","GB",55.9533,-3.1883,0,"c"],
+    ["Venice","IT",45.4408,12.3155,0,"c"],
+    ["Dubrovnik","HR",42.6507,18.0944,0,"c"],
+    ["Santorini","GR",36.3932,25.4615,0,"c"],
+    ["Milan","IT",45.4642,9.1900,1,"c"],
+    ["Naples","IT",40.8518,14.2681,1,"c"],
+    ["Florence","IT",43.7696,11.2558,0,"c"],
+    ["Tokyo","JP",35.6762,139.6503,1,"c"],
+    ["Kyoto","JP",35.0116,135.7681,0,"c"],
+    ["Osaka","JP",34.6937,135.5023,1,"c"],
+    ["Seoul","KR",37.5665,126.978,1,"c"],
+    ["Busan","KR",35.1796,129.0756,1,"c"],
+    ["Beijing","CN",39.9042,116.4074,1,"c"],
+    ["Shanghai","CN",31.2304,121.4737,1,"c"],
+    ["Hong Kong","HK",22.3193,114.1694,1,"c"],
+    ["Taipei","TW",25.033,121.5654,1,"c"],
+    ["Bangkok","TH",13.7563,100.5018,1,"c"],
+    ["Singapore","SG",1.3521,103.8198,1,"c"],
+    ["Kuala Lumpur","MY",3.139,101.6869,1,"c"],
+    ["Jakarta","ID",-6.2088,106.8456,1,"c"],
+    ["Manila","PH",14.5995,120.9842,1,"c"],
+    ["Ho Chi Minh City","VN",10.8231,106.6297,1,"c"],
+    ["Hanoi","VN",21.0278,105.8342,1,"c"],
+    ["Mumbai","IN",19.076,72.8777,1,"c"],
+    ["New Delhi","IN",28.6139,77.209,1,"c"],
+    ["Bangalore","IN",12.9716,77.5946,1,"c"],
+    ["Dubai","AE",25.2048,55.2708,1,"c"],
+    ["Abu Dhabi","AE",24.4539,54.3773,1,"c"],
+    ["Doha","QA",25.2854,51.531,1,"c"],
+    ["Tel Aviv","IL",32.0853,34.7818,1,"c"],
+    ["Jerusalem","IL",31.7683,35.2137,1,"c"],
+    ["Amman","JO",31.9539,35.9106,1,"c"],
+    ["Cairo","EG",30.0444,31.2357,1,"c"],
+    ["Rabat","MA",34.0209,-6.8416,1,"c"],
+    ["Casablanca","MA",33.5731,-7.5898,1,"c"],
+    ["Marrakech","MA",31.6295,-7.9811,0,"c"],
+    ["Cape Town","ZA",-33.9249,18.4241,1,"c"],
+    ["Johannesburg","ZA",-26.2041,28.0473,1,"c"],
+    ["Nairobi","KE",-1.2921,36.8219,1,"c"],
+    ["Accra","GH",5.6037,-0.187,1,"c"],
+    ["New York","US",40.7128,-74.006,1,"c"],
+    ["Los Angeles","US",34.0522,-118.2437,1,"c"],
+    ["San Francisco","US",37.7749,-122.4194,1,"c"],
+    ["Chicago","US",41.8781,-87.6298,1,"c"],
+    ["Miami","US",25.7617,-80.1918,1,"c"],
+    ["Seattle","US",47.6062,-122.3321,1,"c"],
+    ["Boston","US",42.3601,-71.0589,1,"c"],
+    ["Washington DC","US",38.9072,-77.0369,1,"c"],
+    ["Las Vegas","US",36.1699,-115.1398,1,"c"],
+    ["Toronto","CA",43.6532,-79.3832,1,"c"],
+    ["Vancouver","CA",49.2827,-123.1207,1,"c"],
+    ["Montreal","CA",45.5019,-73.5674,1,"c"],
+    ["Mexico City","MX",19.4326,-99.1332,1,"c"],
+    ["Havana","CU",23.1136,-82.3666,1,"c"],
+    ["Miami Beach","US",25.7907,-80.1300,0,"c"],
+    ["Guatemala City","GT",14.6349,-90.5069,1,"c"],
+    ["San Salvador","SV",13.6929,-89.2182,1,"c"],
+    ["Panama City","PA",8.9824,-79.5199,1,"c"],
+    ["Bogota","CO",4.711,-74.0721,1,"c"],
+    ["Medellin","CO",6.2476,-75.5658,1,"c"],
+    ["Quito","EC",-0.1807,-78.4678,1,"c"],
+    ["Lima","PE",-12.0464,-77.0428,1,"c"],
+    ["Cusco","PE",-13.5319,-71.9675,1,"c"],
+    ["Santiago","CL",-33.4489,-70.6693,1,"c"],
+    ["Buenos Aires","AR",-34.6037,-58.3816,1,"c"],
+    ["Montevideo","UY",-34.9011,-56.1645,1,"c"],
+    ["Sao Paulo","BR",-23.5505,-46.6333,1,"c"],
+    ["Rio de Janeiro","BR",-22.9068,-43.1729,1,"c"],
+    ["Brasilia","BR",-15.7975,-47.8919,1,"c"],
+    ["Sydney","AU",-33.8688,151.2093,1,"c"],
+    ["Melbourne","AU",-37.8136,144.9631,1,"c"],
+    ["Brisbane","AU",-27.4698,153.0251,1,"c"],
+    ["Auckland","NZ",-36.8485,174.7633,1,"c"],
+    ["Honolulu","US",21.3099,-157.8581,1,"c"],
+    ["Anchorage","US",61.2181,-149.9003,1,"c"]
+  ].map(row => ({
+    name: row[0], iso: row[1], lat: row[2], lng: row[3],
+    capital: row[4] === 1, kind: row[5], img: ""
+  }));
+
   const state = {
     round: 0,
     limit: 5,
@@ -53,11 +157,12 @@
   }
 
   function roundPool(roundNumber) {
-    if (roundNumber === 1) return places.filter((p) => p.capital);
-    if (roundNumber === 2) return places.filter((p) => p.capital || p.kind === "l");
-    if (roundNumber === 3) return places;
-    if (roundNumber === 4) return places.filter((p) => p.kind === "c" && !p.capital);
-    return places.filter((p) => !p.capital);
+    const pool = STREET_VIEW_PLACES;
+    if (roundNumber === 1) return pool.filter((p) => p.capital).slice(0, 35);
+    if (roundNumber === 2) return pool.filter((p) => p.capital).slice(35, 70);
+    if (roundNumber === 3) return pool.filter((p) => p.capital).slice(0, 75);
+    if (roundNumber === 4) return pool.filter((p) => !p.capital);
+    return pool;
   }
 
   function choosePlace() {
@@ -92,9 +197,11 @@
     iframe.allow = "fullscreen";
     iframe.referrerPolicy = "strict-origin-when-cross-origin";
     iframe.src =
-      "https://www.google.com/maps?" +
-      "q=&layer=c&cbll=" + encodeURIComponent(place.lat + "," + place.lng) +
-      "&cbp=12,20,0,0,0&output=svembed";
+      "https://www.google.com/maps/embed?pb=" +
+      "!1m14!1m12!1m3!1d5000!2d" + encodeURIComponent(place.lng) +
+      "!3d" + encodeURIComponent(place.lat) +
+      "!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1" +
+      "!6m12!1e1!2m2!1e2!2e4!3m3!1e3!1e4!2e5";
     frame.appendChild(iframe);
 
     const external =
