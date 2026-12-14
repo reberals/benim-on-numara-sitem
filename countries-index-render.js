@@ -32,6 +32,48 @@
     hindistan:"assets/photos/tac-mahal.webp", yenizelanda:"assets/photos/queenstown.webp", arjantin:"assets/photos/iguazu.webp",
     zimbabwe:"assets/photos/victoria-falls.webp"
   };
+  const CARD_SUMMARIES = {
+    turkiye:"Anatolia's archaeological record, imperial capitals and modern republic meet on a landscape shaped by mountains, seas and major fault systems.",
+    italya:"Roman institutions, Renaissance city-states and a strong regional culture define a country with varied Alpine, Adriatic and Mediterranean identities.",
+    japonya:"Ancient court and temple traditions coexist with modern industry, dense cities and regional island cultures across the Japanese archipelago.",
+    abd:"A federal republic shaped by Indigenous nations, immigration, territorial expansion and a diverse constitutional and regional political system.",
+    fransa:"A central republican state combines medieval, revolutionary and modern history with regional languages, overseas territories and global cultural influence.",
+    ispanya:"Roman, Islamic, Christian and modern constitutional histories shape a multilingual country of distinct autonomous regions.",
+    biryabirlesik:"Four historical nations, parliamentary government and imperial legacies connect a diverse country with strong regional identities.",
+    isvicre:"Alpine geography, cantonal government, direct democracy and multilingual communities define a highly federal society.",
+    yunanistan:"Ancient city-states, Byzantium and modern European integration connect an archipelago of distinct local traditions.",
+    peru:"Andean civilizations, the Inca state and Spanish colonial transformation shape a country extending from Pacific coast to Amazon.",
+    urdun:"A modern Hashemite state links Nabataean and Roman heritage with contemporary Arab, tribal and refugee communities.",
+    vietnam:"Dynastic kingdoms, resistance to external rule and twentieth-century conflict lead to a fast-changing socialist republic.",
+    kanada:"Indigenous peoples and two official languages frame a federal parliamentary country spanning Atlantic, Arctic and Pacific regions.",
+    maldivler:"Dhivehi island communities, Indian Ocean trade and climate vulnerability define a dispersed coral-archipelago nation.",
+    fransizpolinezyasi:"Polynesian voyaging traditions and French republican institutions coexist across a wide Pacific territory.",
+    singapur:"A modern city-state grew from Malay and colonial trade roots into a multilingual hub shaped by Chinese, Malay, Indian and Eurasian communities.",
+    fas:"Amazigh, Arab and Jewish histories meet within a constitutional monarchy marked by medinas, mountain communities and Atlantic trade.",
+    kuba:"Indigenous, Spanish, African and Caribbean influences shape a socialist republic with strong music, religion and family traditions.",
+    tayland:"Sukhothai and Ayutthaya histories, Buddhist institutions and a modern constitutional monarchy support distinct regional cultures.",
+    endonezya:"A maritime archipelago of hundreds of languages connects ancient kingdoms, Islamic society and a unitary presidential republic.",
+    misir:"Ancient dynasties, Nile Valley settlements and Islamic history shape a major Arab and African population center.",
+    brezilya:"Indigenous, Portuguese, African and immigrant histories create a federal republic of strong regional and environmental contrasts.",
+    avustralya:"More than sixty thousand years of Aboriginal continuity continues alongside federal democracy and a highly diverse migration society.",
+    guneykore:"Three Kingdoms, Confucian Joseon institutions and rapid post-war modernization form a democratic technological society.",
+    cekya:"Bohemian, Moravian and Silesian traditions connect medieval kingdoms, Habsburg Europe and modern parliamentary government.",
+    hirvatistan:"Roman, Venetian, Habsburg and Yugoslav histories converge along the Adriatic coast and in the Central European interior.",
+    ekvador:"Andean Indigenous states, Spanish rule and Amazon-Pacific geography shape a diverse presidential republic.",
+    izlanda:"Norse settlement, sagas and republic institutions meet glaciers, volcanoes and strong environmental traditions.",
+    tanzanya:"Swahili coastal networks, inland kingdoms and Zanzibar unite within a multilingual East African presidential republic.",
+    seyseller:"Creole language and identity grew from African, European and Asian influences across a dispersed Indian Ocean archipelago.",
+    filipinler:"More than one hundred languages, maritime Indigenous societies and Spanish, American and Muslim histories shape a presidential republic.",
+    norvec:"Medieval kingdoms, maritime trade and Sami traditions continue within a constitutional monarchy and extensive Arctic region.",
+    meksika:"Olmec, Maya, Mexica and Indigenous histories meet Spanish colonial legacies, federal government and vast regional diversity.",
+    zambiya:"Copper-belt industry, Bemba and other language communities and a network of traditional chiefdoms shape modern Zambia.",
+    guneyafrika:"Southern African kingdoms and colonization produced one of the world's most diverse constitutional democracies after apartheid.",
+    bae:"Pearl-diving and Gulf trade led to a seven-emirate federation combining hereditary government and a multinational society.",
+    hindistan:"Indus Valley and Mughal legacies, diverse languages and religions, and federal democratic institutions shape South Asia's largest republic.",
+    yenizelanda:"Maori governance traditions, Treaty-era change and Pasifika migration connect a parliamentary democracy with Pacific culture.",
+    arjantin:"Indigenous regions, Spanish rule, European migration and gaucho traditions shape a large federal republic.",
+    zimbabwe:"Great Zimbabwe, Shona and Ndebele kingdoms and colonial experience lead to a presidential republic facing social and economic change."
+  };
   const state = { region: "all", q: "" };
   const listEl = document.getElementById("countryList");
   const chipsEl = document.getElementById("countryRegionChips");
@@ -56,6 +98,7 @@
       </a>
       <h3><a href="./${c.slug}-history.html">${c.name}</a></h3>
       <p class="country-card-meta">${c.regionName} · Capital: ${c.capital}</p>
+      <p class="country-card-summary">${CARD_SUMMARIES[c.slug] || "Explore this country's history, political system, economy, culture and regional traditions."}</p>
       <div class="country-card-links">
         <a href="./${c.slug}-history.html"><i class="fa-solid fa-scroll"></i> History</a>
         <a href="./${c.slug}-politics.html"><i class="fa-solid fa-landmark"></i> Politics</a>

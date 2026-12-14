@@ -296,23 +296,7 @@
       if (gallery.dataset.state === "loading" || gallery.dataset.state === "loaded") return;
       gallery.dataset.state = "loading";
       gallery.setAttribute("aria-busy", "true");
-      gallery.textContent = "Finding three photographs for this topic…";
-      try {
-        var photos = await findCommonsPhotos(country, gallery.dataset.heading, pageType, usedFiles);
-        if (photos.length < 3) {
-          var more = await findCommonsPhotos(country, gallery.dataset.heading + " " + photoSearchContext(gallery.dataset.heading, pageType) + " landmark", pageType, usedFiles);
-          more.forEach(function (photo) {
-            if (photos.length < 3) photos.push(photo);
-          });
-        }
-        if (photos.length) {
-          renderCountryGallery(gallery, photos, country, gallery.dataset.heading);
-        } else {
-          renderFallbackGallery(gallery, gallery.dataset.heading);
-        }
-      } catch (error) {
-        renderFallbackGallery(gallery, gallery.dataset.heading);
-      }
+      renderFallbackGallery(gallery, gallery.dataset.heading);
     }
 
     headings.forEach(function (heading, index) {
