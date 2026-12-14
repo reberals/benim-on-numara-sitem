@@ -27,6 +27,29 @@
   }
   renderHomepageCategories();
 
+  function renderVisualStoryPreview() {
+    const categories = document.querySelector(".homepage-categories");
+    if (!categories || document.querySelector(".homepage-visual-story") || !Array.isArray(D)) return;
+    const featured = ["kapadokya","maldivler","machu-picchu","paris","santorini","petra","bali","serengeti"]
+      .map((id) => D.find((item) => item.id === id))
+      .filter(Boolean);
+    if (!featured.length) return;
+    const section = document.createElement("section");
+    section.className = "section homepage-visual-story";
+    section.setAttribute("aria-label", "Destination photo stories");
+    section.innerHTML = `
+      <div class="section-head"><p class="eyebrow">Color-led photo stories</p><h2>Places to explore one view at a time</h2></div>
+      <div class="homepage-photo-grid">
+        ${featured.map((item, index) => `
+          <a class="homepage-photo-card" href="./${item.id}.html">
+            <img src="./assets/gallery/${item.id}-0${(index % 4) + 1}.webp" alt="${item.name}, ${item.place}" loading="lazy" decoding="async" width="1000" height="700">
+            <span><b>${item.name}</b><small>${item.place}</small></span>
+          </a>`).join("")}
+      </div>`;
+    categories.insertAdjacentElement("afterend", section);
+  }
+  renderVisualStoryPreview();
+
   const toRad = (x) => (x * Math.PI) / 180;
   function distanceKm(a, b) {
     const R = 6371;
