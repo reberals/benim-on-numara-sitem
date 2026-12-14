@@ -271,11 +271,24 @@
       if (fallbackVisuals.length < 3 && fallbackVisuals.indexOf(source) === -1) fallbackVisuals.push(source);
     });
     function renderFallbackGallery(gallery, headingText) {
-      var photos = fallbackVisuals.length
-        ? fallbackVisuals.slice(0, 3).map(function (source, index) {
-            var labels = ["Landscape and heritage", "Public life and place", "Culture and everyday life"];
+      var galleryIndex = Number(gallery.dataset.galleryIndex || "1");
+      var visualPool = fallbackVisuals.concat(extraVisuals).filter(function (source, index, sources) {
+        return sources.indexOf(source) === index;
+      });
+      var start = (galleryIndex - 1) % visualPool.length;
+      var selected = [];
+      for (var offset = 0; offset < visualPool.length && selected.length < 3; offset++) {
+        selected.push(visualPool[(start + offset) % visualPool.length]);
+      }
+      var photos = selected.length
+        ? selected.map(function (source, index) {
+            var labels = galleryIndex % 3 === 0
+              ? ["Culture and traditions", "Local food and daily life", "Regional landscape"]
+              : galleryIndex % 3 === 1
+                ? ["Landscape and heritage", "Public life and place", "Culture and everyday life"]
+                : ["History and architecture", "Geography and environment", "Society and community"];
             var page = "./" + (slug ? slug : "countries") + "-" + pageType + ".html";
-            return { title: labels[index], source: source, page: page };
+            return { title: labels[index] + " — " + headingText, source: source, page: page };
           })
         : [];
       if (!photos.length) {
@@ -411,16 +424,16 @@
   }
 
   var VISUALS = {
-    abd:["assets/photos/new-york.webp","assets/wp/american-landmarks.webp","assets/wp/world-cuisine.webp"],
-    arjantin:["assets/photos/iguazu.webp","assets/photos/iguazu.webp","assets/wp/world-cuisine.webp"],
-    avustralya:["assets/photos/sidney.webp","assets/photos/sidney.webp","assets/wp/world-cuisine.webp"],
-    bae:["assets/photos/dubai.webp","assets/wp/auto-industry.webp","assets/wp/tropical-lagoon.webp"],
-    biryabirlesik:["assets/photos/londra.webp","assets/photos/londra.webp","assets/wp/world-cuisine.webp"],
-    brezilya:["assets/photos/rio.webp","assets/photos/rio.webp","assets/wp/world-cuisine.webp"],
-    cekya:["assets/photos/prag.webp","assets/photos/prag.webp","assets/wp/world-cuisine.webp"],
-    ekvador:["assets/photos/galapagos.webp","assets/wp/volcanic-islands.webp","assets/wp/world-cuisine.webp"],
-    filipinler:["assets/photos/palawan.webp","assets/wp/tropical-lagoon.webp","assets/wp/asian-cuisine.webp"],
-    fransa:["assets/photos/paris.webp","assets/wp/paris-boulevard.webp","assets/wp/world-cuisine.webp"],
+    abd:["assets/photos/new-york.webp","assets/photos/grand-canyon.webp","assets/photos/yosemite.webp"],
+    arjantin:["assets/photos/iguazu.webp","assets/photos/rio.webp","assets/wp/american-landmarks.webp"],
+    avustralya:["assets/photos/sidney.webp","assets/photos/cape-town.webp","assets/wp/african-safari.webp"],
+    bae:["assets/photos/dubai.webp","assets/wp/auto-industry.webp","assets/wp/moroccan-riad.webp"],
+    biryabirlesik:["assets/photos/londra.webp","assets/photos/matterhorn.webp","assets/wp/world-cuisine.webp"],
+    brezilya:["assets/photos/rio.webp","assets/photos/iguazu.webp","assets/wp/american-landmarks.webp"],
+    cekya:["assets/photos/prag.webp","assets/photos/dubrovnik.webp","assets/wp/world-cuisine.webp"],
+    ekvador:["assets/photos/galapagos.webp","assets/photos/iguazu.webp","assets/wp/volcanic-islands.webp"],
+    filipinler:["assets/photos/palawan.webp","assets/photos/bali.webp","assets/wp/asian-cuisine.webp"],
+    fransa:["assets/photos/paris.webp","assets/photos/barselona.webp","assets/wp/world-cuisine.webp"],
     fransizpolinezyasi:["assets/photos/bora-bora.webp","assets/wp/tropical-lagoon.webp","assets/wp/world-cuisine.webp"],
     guneyafrika:["assets/photos/cape-town.webp","assets/wp/african-safari.webp","assets/wp/world-cuisine.webp"],
     guneykore:["assets/photos/seul.webp","assets/photos/seul.webp","assets/wp/asian-cuisine.webp"],
