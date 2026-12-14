@@ -92,7 +92,7 @@
     iframe.allow = "fullscreen";
     iframe.referrerPolicy = "strict-origin-when-cross-origin";
     iframe.src =
-      "https://maps.google.com/maps?" +
+      "https://www.google.com/maps?" +
       "q=&layer=c&cbll=" + encodeURIComponent(place.lat + "," + place.lng) +
       "&cbp=12,20,0,0,0&output=svembed";
     frame.appendChild(iframe);
@@ -144,26 +144,53 @@
       zoom: 2,
       minZoom: 2,
       maxZoom: 18,
+      zoomControl: true,
       worldCopyJump: true
     });
-    window.L.tileLayer(
+    const satellite = window.L.tileLayer(
       "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
       {
         attribution: "Tiles © Esri",
-        maxZoom: 18
+        maxZoom: 18,
+        crossOrigin: true
       }
-    ).addTo(guessMap);
+    );
+    satellite.addTo(guessMap);
+
+    const labels = window.L.tileLayer(
+      "https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png",
+      {
+        subdomains: "abcd",
+        attribution: "© CartoDB",
+        maxZoom: 20,
+        pane: "shadowPane"
+      }
+    );
+
+    satellite.on("tileerror", function () {
+      if (!guessMap.hasLayer(labels) && guessMap.getZoom() > 5) {
+        window.L.tileLayer(
+          "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+          { attribution: "© OpenStreetMap", maxZoom: 19 }
+        ).addTo(guessMap);
+      }
+    });
+
+    labels.addTo(guessMap);
+
     guessMap.on("click", (event) => {
       if (state.answered) return;
       state.guess = { lat: event.latlng.lat, lng: event.latlng.lng };
       if (guessMarker) guessMap.removeLayer(guessMarker);
-      guessMarker = window.L.circleMarker(event.latlng, {
-        radius: 9,
-        color: "#ffffff",
-        weight: 3,
-        fillColor: "#b5532f",
-        fillOpacity: 1,
-        className: "guess-marker"
+      guessMarker = window.L.marker(event.latlng, {
+        icon: window.L.divIcon({
+          className: "guess-marker-div",
+          html: '<span class="guess-marker-dot"></span>',
+          iconSize: [28, 28],
+          iconAnchor: [14, 14]
+        }),
+        keyboard: true,
+        zIndexOffset: 1000
       }).addTo(guessMap);
       $("guessCoords").textContent =
         Math.abs(event.latlng.lat).toFixed(1) + "° " + (event.latlng.lat >= 0 ? "K" : "G") +
@@ -205,13 +232,14 @@
 
   function setActualMarker(lat, lng) {
     if (!guessMap || typeof window.L === "undefined") return;
-    actualMarker = window.L.circleMarker([lat, lng], {
-      radius: 10,
-      color: "#ffffff",
-      weight: 3,
-      fillColor: "#2a5a54",
-      fillOpacity: 1,
-      className: "actual-marker"
+    actualMarker = window.L.marker([lat, lng], {
+      icon: window.L.divIcon({
+        className: "actual-marker-div",
+        html: '<span class="actual-marker-dot"></span>',
+        iconSize: [32, 32],
+        iconAnchor: [16, 16]
+      }),
+      zIndexOffset: 1100
     }).addTo(guessMap);
   }
 
