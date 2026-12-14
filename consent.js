@@ -20,7 +20,7 @@
   bar.setAttribute("role", "dialog");
   bar.setAttribute("aria-label", "Cookie notice");
   bar.innerHTML =
-    "<p>This site uses essential cookies and, when you accept, anonymous analytics to see which pages are useful. " +
+    "<p>This site uses essential browser storage for preferences and saved tools. No analytics or advertising cookies are active. " +
     'Read the <a href="./privacy.html">privacy policy</a>.</p>' +
     '<div class="consent-actions"><button type="button" class="decline">Essential only</button>' +
     '<button type="button" class="accept">Accept</button></div>';

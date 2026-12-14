@@ -195,7 +195,7 @@
         <p class="eyebrow">Your #1 match</p>
         <div class="rs-match">
           <button type="button" class="rs-match-media" data-open="${dest.id}" aria-label="Open ${esc(dest.name)}">
-            <img src="${esc(dest.thumb || dest.image)}" alt="${esc(dest.name)}" loading="eager" onerror="this.onerror=null;this.src='${esc(dest.fallbackImg || "./assets/wp/mediterranean-coast.jpg")}';">
+            <img src="${esc(dest.thumb || dest.image)}" alt="${esc(dest.name)}" loading="lazy" onerror="this.onerror=null;this.src='${esc(dest.fallbackImg || "./assets/wp/mediterranean-coast.webp")}';">
           </button>
           <div class="rs-match-text">
             <h3>${esc(dest.name)}</h3>

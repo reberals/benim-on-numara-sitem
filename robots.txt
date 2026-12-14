@@ -1,3 +1,8 @@
 User-agent: *
 Allow: /
 Sitemap: https://riberseyahaticin.com/sitemap.xml
+Disallow: /SETUP_MEMBERSHIP.md
+Disallow: /app-config.js
+Disallow: /app-config.example.js
+Disallow: /supabase/
+Disallow: /scripts/

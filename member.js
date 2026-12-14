@@ -232,7 +232,9 @@ renderBucket();
 async function initBackend() {
   const setupNote = $("#authSetupNote");
   if (!hasBackendConfig) {
-    setupNote.hidden = false;
+    const account = $("#account");
+    if (account) account.hidden = true;
+    if (setupNote) setupNote.hidden = true;
     $("#googleSignIn").disabled = true;
     $("#accountStatus").textContent = "Membership setup required";
     $("#updatesFeed").innerHTML = '<p class="member-empty">The live editorial feed will appear here after the member database is connected. No made-up headlines are shown.</p>';

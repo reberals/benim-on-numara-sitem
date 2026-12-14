@@ -303,7 +303,7 @@
         .map(
           (img, idx) => `
           <button type="button" class="rs-gal-item" data-gal-idx="${idx}" aria-label="Enlarge ${esc(img.title)}">
-            <img src="${esc(img.thumb)}" alt="${esc(img.title)}" loading="eager" onerror="this.onerror=null;this.src='${esc(dest.image)}';">
+            <img src="${esc(img.thumb)}" alt="${esc(img.title)}" loading="lazy" onerror="this.onerror=null;this.src='${esc(dest.image)}';">
             <span class="rs-gal-cap">${esc(img.title)}</span>
           </button>`
         )
@@ -353,7 +353,7 @@
       grid.innerHTML = images
         .map((img, idx) => `
           <button type="button" class="rs-gal-item" data-gal-idx="${idx}" aria-label="Enlarge ${esc(img.title)}">
-            <img src="${esc(img.thumb)}" alt="${esc(img.title)}" loading="eager" onerror="this.onerror=null;this.src='${esc(dest.image)}';">
+            <img src="${esc(img.thumb)}" alt="${esc(img.title)}" loading="lazy" onerror="this.onerror=null;this.src='${esc(dest.image)}';">
             <span class="rs-gal-cap">${esc(img.title)}</span>
           </button>`)
         .join("");
@@ -365,20 +365,20 @@
 
 
   const THEME_IMG = {
-    history: "./assets/wp/mediterranean-coast.jpg",
-    formation: "./assets/wp/mediterranean-coast.jpg",
-    earthquakes: "./assets/wp/mediterranean-coast.jpg",
-    nature: "./assets/wp/norway-fjord.jpg",
-    beaches: "./assets/wp/tropical-lagoon.jpg",
-    islands: "./assets/wp/volcanic-islands.jpg",
-    houses: "./assets/wp/kyoto-houses.jpg",
-    food: "./assets/wp/world-cuisine.jpg",
-    cars: "./assets/wp/auto-industry.jpg",
-    economy: "./assets/wp/auto-industry.jpg",
-    people: "./assets/wp/lantern-traditions.jpg",
-    traditions: "./assets/wp/lantern-traditions.jpg",
-    highlights: "./assets/wp/volcanic-islands.jpg",
-    rules: "./assets/wp/moroccan-riad.jpg"
+    history: "./assets/wp/mediterranean-coast.webp",
+    formation: "./assets/wp/mediterranean-coast.webp",
+    earthquakes: "./assets/wp/mediterranean-coast.webp",
+    nature: "./assets/wp/norway-fjord.webp",
+    beaches: "./assets/wp/tropical-lagoon.webp",
+    islands: "./assets/wp/volcanic-islands.webp",
+    houses: "./assets/wp/kyoto-houses.webp",
+    food: "./assets/wp/world-cuisine.webp",
+    cars: "./assets/wp/auto-industry.webp",
+    economy: "./assets/wp/auto-industry.webp",
+    people: "./assets/wp/lantern-traditions.webp",
+    traditions: "./assets/wp/lantern-traditions.webp",
+    highlights: "./assets/wp/volcanic-islands.webp",
+    rules: "./assets/wp/moroccan-riad.webp"
   };
 
   function getInstantTopicImg(dest, topicKey) {
@@ -388,20 +388,20 @@
     if (window.RS_ASSETS && window.RS_ASSETS[topicKey]) return window.RS_ASSETS[topicKey];
     const country = (window.EXTRA_INFO && window.EXTRA_INFO[dest?.id]?.country) || "";
     if (topicKey === "food") {
-      if (country === "Türkiye") return (window.RS_ASSETS && window.RS_ASSETS.turkishFood) || "./assets/wp/turkish-food.jpg";
-      if (country === "Italy") return (window.RS_ASSETS && window.RS_ASSETS.italianFood) || "./assets/wp/italian-food.jpg";
+      if (country === "Türkiye") return (window.RS_ASSETS && window.RS_ASSETS.turkishFood) || "./assets/wp/turkish-food.webp";
+      if (country === "Italy") return (window.RS_ASSETS && window.RS_ASSETS.italianFood) || "./assets/wp/italian-food.webp";
       if (["Japan", "South Korea", "Thailand", "Vietnam", "Singapore", "Indonesia", "Philippines"].includes(country)) {
-        return (window.RS_ASSETS && window.RS_ASSETS.asianFood) || "./assets/wp/asian-cuisine.jpg";
+        return (window.RS_ASSETS && window.RS_ASSETS.asianFood) || "./assets/wp/asian-cuisine.webp";
       }
     }
     if (topicKey === "houses") {
-      if (country === "Morocco" || country === "Jordan" || country === "Egypt") return (window.RS_ASSETS && window.RS_ASSETS.moroccanRiad) || "./assets/wp/moroccan-riad.jpg";
-      if (country === "Greece") return (window.RS_ASSETS && window.RS_ASSETS.santoriniHouses) || "./assets/wp/santorini-houses.jpg";
+      if (country === "Morocco" || country === "Jordan" || country === "Egypt") return (window.RS_ASSETS && window.RS_ASSETS.moroccanRiad) || "./assets/wp/moroccan-riad.webp";
+      if (country === "Greece") return (window.RS_ASSETS && window.RS_ASSETS.santoriniHouses) || "./assets/wp/santorini-houses.webp";
     }
     if (topicKey === "cars" && ["Italy", "Switzerland", "United Kingdom", "Spain"].includes(country)) {
-      return (window.RS_ASSETS && window.RS_ASSETS.alpineCars) || "./assets/wp/alpine-supercars.jpg";
+      return (window.RS_ASSETS && window.RS_ASSETS.alpineCars) || "./assets/wp/alpine-supercars.webp";
     }
-    return (window.RS_ASSETS && window.RS_ASSETS[topicKey]) || THEME_IMG[topicKey] || "./assets/wp/mediterranean-coast.jpg";
+    return (window.RS_ASSETS && window.RS_ASSETS[topicKey]) || THEME_IMG[topicKey] || "./assets/wp/mediterranean-coast.webp";
   }
 
   function hydrateSplitImages(root, dest) {
@@ -473,7 +473,7 @@
             ${bodyHtml}
           </div>
           <button type="button" class="rs-split-media" data-wiki-q="${esc(wikiQuery)}" aria-label="Enlarge ${esc(title)} photo">
-            <img src="${esc(instant)}" alt="${esc(title)}" loading="eager" onerror="this.onerror=null;this.src='${esc(dest.image)}';">
+            <img src="${esc(instant)}" alt="${esc(title)}" loading="lazy" onerror="this.onerror=null;this.src='${esc(dest.image)}';">
             <span class="rs-split-cap">${esc(wikiQuery)}</span>
           </button>
         </article>`;
@@ -588,7 +588,7 @@
           <article class="rs-yt-card">
             <div class="rs-yt-frame" data-yt-id="${esc(v.id)}">
               <button type="button" class="rs-yt-poster" aria-label="Play ${esc(v.title)}">
-                <img src="https://i.ytimg.com/vi/${esc(v.id)}/hqdefault.jpg" alt="${esc(v.title)}" loading="eager">
+                <img src="https://i.ytimg.com/vi/${esc(v.id)}/hqdefault.jpg" alt="${esc(v.title)}" loading="lazy">
                 <span class="rs-yt-play"><i class="fa-solid fa-play"></i></span>
               </button>
             </div>
@@ -613,7 +613,7 @@
         const vid = box.dataset.ytId;
         box.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(
           vid
-        )}?autoplay=1&rel=0" title="YouTube video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="eager"></iframe>`;
+        )}?autoplay=1&rel=0" title="YouTube video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>`;
       });
     });
   }

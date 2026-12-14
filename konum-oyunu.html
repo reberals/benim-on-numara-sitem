@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="tr">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Dünyada Neredeyim? — Konum Tahmin Oyunu</title>
-  <meta name="description" content="5.060 konumluk dünya coğrafya oyununda uydu görüntüsüne veya destinasyon fotoğrafına bak, şehri ve ülkeyi bul.">
+  <title>Where in the World? — Location Guessing Game</title>
+  <meta name="description" content="Explore satellite views and destination photos, then identify the city and country in this world geography game.">
   <meta name="theme-color" content="#1f2b2d">
   <link rel="canonical" href="https://riberseyahaticin.com/konum-oyunu.html">
   <link rel="icon" href="./favicon.png" type="image/png">
@@ -16,10 +16,10 @@
 <body>
   <header class="game-header">
     <a class="game-brand" href="./index.html"><span class="brand-icon">⌖</span><span>World's Most Beautiful Places</span></a>
-    <nav aria-label="Ana menü">
-      <a href="./index.html">Ana sayfa</a>
-      <a href="./countries.html">Ülkeler</a>
-      <a class="nav-active" href="./konum-oyunu.html">Konum oyunu</a>
+    <nav aria-label="Main menu">
+      <a href="./index.html">Home</a>
+      <a href="./countries.html">Countries</a>
+      <a class="nav-active" href="./konum-oyunu.html">Location game</a>
     </nav>
   </header>
 
@@ -37,33 +37,12 @@
     <section class="setup-card" id="setupPanel" aria-labelledby="setupTitle">
       <div class="section-kicker">OYUNU KUR</div>
       <h2 id="setupTitle">Nasıl oynamak istersin?</h2>
-      <div class="setting-grid">
-        <div class="setting">
-          <span class="setting-label">Tahmin modu</span>
-          <div class="choice-row" id="modeChoices">
-            <button type="button" class="choice active" data-mode="both">Şehir + ülke</button>
-            <button type="button" class="choice" data-mode="country">Sadece ülke</button>
-            <button type="button" class="choice" data-mode="city">Sadece şehir</button>
-          </div>
-        </div>
-        <div class="setting">
-          <span class="setting-label">Zorluk</span>
-          <div class="choice-row" id="difficultyChoices">
-            <button type="button" class="choice" data-difficulty="easy">Kolay</button>
-            <button type="button" class="choice active" data-difficulty="normal">Dünya</button>
-            <button type="button" class="choice" data-difficulty="expert">Uzman</button>
-          </div>
-          <p class="setting-note">Kolay modda başkentler ve seçili ünlü yerler gelir. Dünya ve Uzman modlarında şehir havuzunun tamamı kullanılır.</p>
-        </div>
-        <div class="setting">
-          <span class="setting-label">Tur sayısı</span>
-          <div class="choice-row" id="roundChoices">
-            <button type="button" class="choice" data-rounds="5">5 tur</button>
-            <button type="button" class="choice active" data-rounds="10">10 tur</button>
-            <button type="button" class="choice" data-rounds="20">20 tur</button>
-            <button type="button" class="choice" data-rounds="0">Sonsuz</button>
-          </div>
-        </div>
+      <div class="setting-grid challenge-grid">
+        <div class="challenge-step"><span>1</span><b>Kolay</b><small>Başkentler</small></div>
+        <div class="challenge-step"><span>2</span><b>Orta</b><small>Ünlü yerler</small></div>
+        <div class="challenge-step"><span>3</span><b>Dünya</b><small>Karışık şehirler</small></div>
+        <div class="challenge-step"><span>4</span><b>Zor</b><small>Az bilinen şehirler</small></div>
+        <div class="challenge-step"><span>5</span><b>Uzman</b><small>Dünya genelinde</small></div>
       </div>
       <div class="setup-bottom">
         <div class="highscore-line"><span class="trophy">🏆</span><span>En iyi skorun</span><strong id="bestScore">0</strong></div>
@@ -93,18 +72,35 @@
 
         <aside class="answer-card">
           <div class="answer-heading"><span class="answer-icon">🧭</span><div><p class="section-kicker">SIRADAKİ KEŞİF</p><h2>Tahminini yap</h2></div></div>
-          <p class="answer-intro">Gördüğün yer hangi şehirde veya ülkede? Cevabını yaz ve puanını topla.</p>
+          <p class="answer-intro">Haritada tahmin ettiğin noktayı tıkla. Konumdan ne kadar uzak olduğunu mesafeyle hesaplayacağız.</p>
           <form id="guessForm">
-            <label class="field" id="cityField">
-              <span>Şehir veya yer</span>
-              <input id="cityGuess" name="city" type="text" placeholder="Örn. Kyoto" autocomplete="off" spellcheck="false">
-            </label>
-            <label class="field" id="countryField">
-              <span>Ülke</span>
-              <input id="countryGuess" name="country" type="text" list="countryOptions" placeholder="Örn. Japonya" autocomplete="off" spellcheck="false">
-              <datalist id="countryOptions"></datalist>
-            </label>
-            <button class="primary-btn submit-btn" id="submitGuess" type="submit">Tahmini gönder <span aria-hidden="true">→</span></button>
+            <div class="guess-map-heading"><span id="guessCoords">Henüz harita seçilmedi</span><button type="button" class="map-reset" id="clearGuess">Temizle</button></div>
+            <div class="guess-map" id="guessMap" aria-label="Dünya tahmin haritası">
+              <svg id="guessMapSvg" viewBox="0 0 1000 500" role="img" aria-label="Dünya haritası">
+                <rect width="1000" height="500" fill="#b9d3d1"></rect>
+                <g class="map-grid">
+                  <path d="M0 125H1000M0 250H1000M0 375H1000M250 0V500M500 0V500M750 0V500"></path>
+                </g>
+                <g class="map-land">
+                  <path d="M70 95L145 48 235 63 255 112 218 153 175 142 150 185 105 160Z"></path>
+                  <path d="M210 168L268 188 292 245 268 335 220 377 198 315 205 255Z"></path>
+                  <path d="M430 105L485 72 565 82 605 120 590 155 535 145 510 180 458 168Z"></path>
+                  <path d="M485 175L545 178 585 225 568 302 530 355 492 300 470 238Z"></path>
+                  <path d="M595 88L690 55 812 73 900 112 875 166 805 150 745 180 675 155 625 130Z"></path>
+                  <path d="M790 310L840 296 890 325 878 370 840 386 798 360Z"></path>
+                  <path d="M540 42L585 28 650 38 630 65 575 68Z"></path>
+                </g>
+                <g id="guessMarker" hidden>
+                  <circle r="9" cx="0" cy="0" fill="#b5532f" stroke="#fff" stroke-width="4"></circle>
+                  <circle r="3" cx="0" cy="0" fill="#fff"></circle>
+                </g>
+                <g id="actualMarker" hidden>
+                  <circle r="10" cx="0" cy="0" fill="#2a5a54" stroke="#fff" stroke-width="4"></circle>
+                </g>
+                <line id="resultLine" hidden x1="0" y1="0" x2="0" y2="0" stroke="#1f2b2d" stroke-width="3" stroke-dasharray="8 7"></line>
+              </svg>
+            </div>
+            <button class="primary-btn submit-btn" id="submitGuess" type="submit" disabled>Tahmini gönder <span aria-hidden="true">→</span></button>
           </form>
           <div class="answer-actions">
             <button type="button" class="subtle-btn" id="hintBtn">💡 İpucu al <span id="hintCount">0/3</span></button>
@@ -134,8 +130,8 @@
       <div><p class="section-kicker">NASIL OYNANIR?</p><h2>Detayları fark et.<br><em>Dünyayı çöz.</em></h2></div>
       <div class="howto-steps">
         <article><span>01</span><div><h3>Konumu incele</h3><p>Uydu görüntüsünden kıyıları, yolları ve coğrafi şekilleri oku. Bazı turlarda sitedeki destinasyon fotoğrafları çıkar.</p></div></article>
-        <article><span>02</span><div><h3>Tahminini yaz</h3><p>Şehir/yer ve ülke tahminlerini gir. İsimlerde büyük-küçük harf ve aksan farkları dikkate alınmaz.</p></div></article>
-        <article><span>03</span><div><h3>Puanını yükselt</h3><p>Doğru cevap, kalan süre ve kesintisiz doğru serisi puan kazandırır. İpuçları puanını biraz azaltır.</p></div></article>
+        <article><span>02</span><div><h3>Haritaya işaret koy</h3><p>Gördüğün konumu dünya haritasında işaretle. Beş turda da tahmin yapacaksın.</p></div></article>
+        <article><span>03</span><div><h3>Gerçek mesafeyle puan kazan</h3><p>Her tahmin gerçek konuma olan mesafeye göre puanlanır. Toplam puanın sonunda görünür.</p></div></article>
       </div>
     </section>
 

@@ -9,6 +9,24 @@
   const $ = (sel, root = document) => root.querySelector(sel);
   const byId = (id) => D.find((d) => d.id === id);
 
+  function renderHomepageCategories() {
+    const hero = document.querySelector(".hero");
+    if (!hero || document.querySelector(".homepage-categories")) return;
+    const section = document.createElement("section");
+    section.className = "section homepage-categories";
+    section.setAttribute("aria-label", "Explore the site");
+    section.innerHTML = `
+      <div class="section-head"><p class="eyebrow">Choose an experience</p><h2>Explore the world your way</h2></div>
+      <div class="category-grid">
+        <a class="category-card category-countries" href="./countries.html"><span class="category-icon"><i class="fa-solid fa-earth-americas"></i></span><div><p>Country Guides</p><h3>Countries</h3><span>History, politics, food and traditions</span></div></a>
+        <a class="category-card category-game" href="./konum-oyunu.html"><span class="category-icon"><i class="fa-solid fa-location-crosshairs"></i></span><div><p>Find the hidden place</p><h3>Location Game</h3><span>Maps and destination photos</span></div></a>
+        <a class="category-card category-articles" href="./articles.html"><span class="category-icon"><i class="fa-solid fa-book-open"></i></span><div><p>Read and learn</p><h3>Articles</h3><span>Culture, geology, food and travel</span></div></a>
+        <a class="category-card category-quiz" href="#quiz"><span class="category-icon"><i class="fa-solid fa-circle-question"></i></span><div><p>Get a personal match</p><h3>Travel Quiz</h3><span>Choose a place for your next trip</span></div></a>
+      </div>`;
+    hero.insertAdjacentElement("afterend", section);
+  }
+  renderHomepageCategories();
+
   const toRad = (x) => (x * Math.PI) / 180;
   function distanceKm(a, b) {
     const R = 6371;
@@ -263,11 +281,11 @@
 
   function topicFallback(d) {
     const t = d.types || [];
-    if (t.includes("ada")) return "./assets/wp/volcanic-islands.jpg";
-    if (t.includes("doga")) return "./assets/wp/norway-fjord.jpg";
-    if (t.includes("sahil")) return "./assets/wp/tropical-lagoon.jpg";
-    if (t.includes("tarih")) return "./assets/wp/kyoto-houses.jpg";
-    return "./assets/wp/mediterranean-coast.jpg";
+    if (t.includes("ada")) return "./assets/wp/volcanic-islands.webp";
+    if (t.includes("doga")) return "./assets/wp/norway-fjord.webp";
+    if (t.includes("sahil")) return "./assets/wp/tropical-lagoon.webp";
+    if (t.includes("tarih")) return "./assets/wp/kyoto-houses.webp";
+    return "./assets/wp/mediterranean-coast.webp";
   }
 
   function card(d, i) {
@@ -275,7 +293,7 @@
     return `
       <article class="card" style="--i:${i}" data-id="${d.id}">
         <button class="card-media" type="button" data-open="${d.id}" aria-label="Open ${d.name} details">
-          <img data-photo="${d.id}" src="${d.image || d.thumb}" alt="${d.name}, ${d.place}" loading="eager" decoding="async" width="800" height="600" onerror="this.onerror=null;this.src='${d.fallbackImg || "./assets/wp/mediterranean-coast.jpg"}';" />
+          <img data-photo="${d.id}" src="${d.image || d.thumb}" alt="${d.name}, ${d.place}" loading="lazy" decoding="async" width="800" height="600" onerror="this.onerror=null;this.src='${d.fallbackImg || "./assets/wp/mediterranean-coast.webp"}';" />
           <span class="card-region">${REGIONS[d.region]}</span>
           ${UNESCO.has(d.id) ? `<span class="card-badge" title="UNESCO World Heritage">UNESCO</span>` : ""}
         </button>
@@ -372,7 +390,7 @@
   function renderMapList() {
     $("#mapList").innerHTML = D.map(
       (d) => `<li><button type="button" class="map-item${d.id === current.id ? " is-active" : ""}" data-select="${d.id}">
-        <img data-photo="${d.id}" src="${d.thumb}" alt="${d.name}" loading="eager" onerror="this.onerror=null;this.src='${topicFallback(d)}';" />
+        <img data-photo="${d.id}" src="${d.thumb}" alt="${d.name}" loading="lazy" onerror="this.onerror=null;this.src='${topicFallback(d)}';" />
         <span><b>${d.name}</b><small>${d.place}</small></span>
       </button></li>`
     ).join("");
@@ -437,7 +455,7 @@
          <div class="planner-row">${list
            .map(
              (d) => `<button type="button" class="mini" data-open="${d.id}">
-               <img data-photo="${d.id}" src="${d.thumb}" alt="${d.name}" loading="eager" onerror="this.onerror=null;this.src='${topicFallback(d)}';" />
+               <img data-photo="${d.id}" src="${d.thumb}" alt="${d.name}" loading="lazy" onerror="this.onerror=null;this.src='${topicFallback(d)}';" />
                <span class="mini-body"><small>${REGIONS[d.region]}</small><b>${d.name}</b><em>${d.bestText}</em></span>
              </button>`
            )
@@ -481,7 +499,7 @@
           <aside class="callout"><i class="fa-solid fa-lightbulb"></i><p><b>Local tip</b>${d.tip}</p></aside>
           <h3>Location</h3>
           <div class="map-frame small">
-            <iframe title="${d.name} — Google Maps" src="${embedUrl(d)}" loading="eager" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+            <iframe title="${d.name} — Google Maps" src="${embedUrl(d)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
           </div>
           <div class="panel-actions">
             <a class="btn btn-small btn-primary" href="${directionsLink(d)}" target="_blank" rel="noopener"><i class="fa-solid fa-diamond-turn-right"></i> Directions</a>
@@ -573,7 +591,7 @@
   strip.innerHTML = list
     .map(
       (a) => `<article class="article-mini">
-        <a class="article-mini-media" href="./${a.slug}.html"><img src="${a.cover}" alt="${a.h1}" loading="eager"></a>
+        <a class="article-mini-media" href="./${a.slug}.html"><img src="${a.cover}" alt="${a.h1}" loading="lazy"></a>
         <div>
           <p class="eyebrow">${a.eyebrow}</p>
           <h3><a href="./${a.slug}.html">${a.h1}</a></h3>

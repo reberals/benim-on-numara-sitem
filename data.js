@@ -4,7 +4,7 @@ const IMG = (path, w = 1280) => {
   return `https://upload.wikimedia.org/wikipedia/commons/thumb/${path}/${w}px-${file}`;
 };
 const COMMONS = (path) => `https://commons.wikimedia.org/wiki/File:${path.split("/").pop()}`;
-const PLACEHOLDER = "./assets/wp/mediterranean-coast.jpg";
+const PLACEHOLDER = "./assets/wp/mediterranean-coast.webp";
 
 window.DESTINATIONS = [
   {
@@ -44,10 +44,10 @@ window.DESTINATIONS = [
     "currency": "Turkish Lira (TRY)",
     "language": "Turkish",
     "flight": "~1 hr 15 min (from Istanbul)",
-    "image": "./assets/photos/kapadokya.jpg",
-    "thumb": "./assets/photos/kapadokya.jpg",
+    "image": "./assets/photos/kapadokya.webp",
+    "thumb": "./assets/photos/kapadokya.webp",
     "credit": "https://commons.wikimedia.org/wiki/File:Cappadocia_balloon_trip%2C_Ortahisar_Castle_%2811893715185%29.jpg",
-    "fallbackImg": "./assets/photos/kapadokya.jpg",
+    "fallbackImg": "./assets/photos/kapadokya.webp",
     "photoFact": "Cappadocia's fairy chimneys were sculpted from volcanic ash erupted 3–9 million years ago."
   },
   {
@@ -87,10 +87,10 @@ window.DESTINATIONS = [
     "currency": "Maldivian Rufiyaa (MVR), USD widely accepted",
     "language": "Dhivehi, English",
     "flight": "~8 hr (direct from Istanbul)",
-    "image": "./assets/photos/maldivler.jpg",
-    "thumb": "./assets/photos/maldivler.jpg",
+    "image": "./assets/photos/maldivler.webp",
+    "thumb": "./assets/photos/maldivler.webp",
     "credit": "https://commons.wikimedia.org/wiki/File:Malosmadulu_Atolls%2C_Maldives.jpg",
-    "fallbackImg": "./assets/photos/maldivler.jpg",
+    "fallbackImg": "./assets/photos/maldivler.webp",
     "photoFact": "80% of the Maldives' 1,192 islands sit less than 1 meter above sea level."
   },
   {
@@ -129,10 +129,10 @@ window.DESTINATIONS = [
     "currency": "Euro (EUR)",
     "language": "French",
     "flight": "~3 hr 45 min (from Istanbul)",
-    "image": "./assets/photos/paris.jpg",
-    "thumb": "./assets/photos/paris.jpg",
+    "image": "./assets/photos/paris.webp",
+    "thumb": "./assets/photos/paris.webp",
     "credit": "https://commons.wikimedia.org/wiki/File:La_Tour_Eiffel_vue_de_la_Tour_Saint-Jacques%2C_Paris_ao%C3%BBt_2014_%282%29.jpg",
-    "fallbackImg": "./assets/photos/paris.jpg",
+    "fallbackImg": "./assets/photos/paris.webp",
     "photoFact": "The Eiffel Tower grows up to 15 cm taller in summer due to thermal expansion of iron."
   },
   {
@@ -173,10 +173,10 @@ window.DESTINATIONS = [
     "currency": "CFP Franc (XPF)",
     "language": "French, Tahitian",
     "flight": "~22 hr+ (with layovers)",
-    "image": "./assets/photos/bora-bora.jpg",
-    "thumb": "./assets/photos/bora-bora.jpg",
+    "image": "./assets/photos/bora-bora.webp",
+    "thumb": "./assets/photos/bora-bora.webp",
     "credit": "https://commons.wikimedia.org/wiki/File:Bora_Bora_ISS006.jpg",
-    "fallbackImg": "./assets/photos/bora-bora.jpg",
+    "fallbackImg": "./assets/photos/bora-bora.webp",
     "photoFact": "Mount Otemanu at Bora Bora's center is the eroded core of a 7-million-year-old volcano."
   },
   {
@@ -215,10 +215,10 @@ window.DESTINATIONS = [
     "currency": "Euro (EUR)",
     "language": "Greek",
     "flight": "~1 hr 30 min (direct seasonal) / ~3 hr 30 min (via Athens)",
-    "image": "./assets/photos/santorini.jpg",
-    "thumb": "./assets/photos/santorini.jpg",
+    "image": "./assets/photos/santorini.webp",
+    "thumb": "./assets/photos/santorini.webp",
     "credit": "https://commons.wikimedia.org/wiki/File:Oia_sunset_-_panoramio_%282%29.jpg",
-    "fallbackImg": "./assets/photos/santorini.jpg",
+    "fallbackImg": "./assets/photos/santorini.webp",
     "photoFact": "Oia's whitewash reflects intense Aegean sun while cave walls insulate interiors naturally."
   },
   {
@@ -257,10 +257,10 @@ window.DESTINATIONS = [
     "currency": "Turkish Lira (TRY)",
     "language": "Turkish",
     "flight": "~1 hr 10 min (to Denizli Çardak)",
-    "image": "./assets/photos/pamukkale.jpg",
-    "thumb": "./assets/photos/pamukkale.jpg",
+    "image": "./assets/photos/pamukkale.webp",
+    "thumb": "./assets/photos/pamukkale.webp",
     "credit": "https://commons.wikimedia.org/wiki/File:Pamukkale%2C_Denizli_2026_68.jpg",
-    "fallbackImg": "./assets/photos/pamukkale.jpg",
+    "fallbackImg": "./assets/photos/pamukkale.webp",
     "photoFact": "Warm 35°C mineral springs deposit pure white calcium carbonate travertine terraces."
   },
   {
@@ -299,10 +299,10 @@ window.DESTINATIONS = [
     "currency": "Peruvian Sol (PEN)",
     "language": "Spanish, Quechua",
     "flight": "~18 hr+ (via Madrid/Lima)",
-    "image": "./assets/photos/machu-picchu.jpg",
-    "thumb": "./assets/photos/machu-picchu.jpg",
+    "image": "./assets/photos/machu-picchu.webp",
+    "thumb": "./assets/photos/machu-picchu.webp",
     "credit": "https://commons.wikimedia.org/wiki/File:Machu_Picchu%2C_2023_%28012%29.jpg",
-    "fallbackImg": "./assets/photos/machu-picchu.jpg",
+    "fallbackImg": "./assets/photos/machu-picchu.webp",
     "photoFact": "Inca masons cut granite blocks so precisely that not even a knife blade fits between them."
   },
   {
@@ -340,10 +340,10 @@ window.DESTINATIONS = [
     "currency": "Japanese Yen (JPY)",
     "language": "Japanese",
     "flight": "~12 hr (to Osaka + 1 hr train)",
-    "image": "./assets/photos/kyoto.jpg",
-    "thumb": "./assets/photos/kyoto.jpg",
+    "image": "./assets/photos/kyoto.webp",
+    "thumb": "./assets/photos/kyoto.webp",
     "credit": "https://commons.wikimedia.org/wiki/File:Kiyomizu-dera%2C_Kyoto%2C_November_2016_-02.jpg",
-    "fallbackImg": "./assets/photos/kyoto.jpg",
+    "fallbackImg": "./assets/photos/kyoto.webp",
     "photoFact": "Kyoto preserves over 1,600 Buddhist temples and 400 Shinto shrines across the valley."
   },
   {
@@ -380,10 +380,10 @@ window.DESTINATIONS = [
     "currency": "Canadian Dollar (CAD)",
     "language": "English, French",
     "flight": "~12 hr+ (to Calgary + 2 hr drive)",
-    "image": "./assets/photos/moraine.jpg",
-    "thumb": "./assets/photos/moraine.jpg",
+    "image": "./assets/photos/moraine.webp",
+    "thumb": "./assets/photos/moraine.webp",
     "credit": "https://commons.wikimedia.org/wiki/File:Moraine_Lake_17092005.jpg",
-    "fallbackImg": "./assets/photos/moraine.jpg",
+    "fallbackImg": "./assets/photos/moraine.webp",
     "photoFact": "Moraine Lake's electric turquoise hue comes from sunlight refracting off suspended glacial rock flour."
   },
   {
@@ -423,10 +423,10 @@ window.DESTINATIONS = [
     "currency": "Euro (EUR)",
     "language": "Italian",
     "flight": "~2 hr 40 min (from Istanbul)",
-    "image": "./assets/photos/venedik.jpg",
-    "thumb": "./assets/photos/venedik.jpg",
+    "image": "./assets/photos/venedik.webp",
+    "thumb": "./assets/photos/venedik.webp",
     "credit": "https://commons.wikimedia.org/wiki/File:Venezia_aerial_view.jpg",
-    "fallbackImg": "./assets/photos/venedik.jpg",
+    "fallbackImg": "./assets/photos/venedik.webp",
     "photoFact": "Venice stands on millions of rot-resistant alder wood pilings driven into lagoon clay."
   },
   {
@@ -465,10 +465,10 @@ window.DESTINATIONS = [
     "currency": "Jordanian Dinar (JOD)",
     "language": "Arabic",
     "flight": "~2 hr 30 min (to Amman + 3 hr drive)",
-    "image": "./assets/photos/petra.jpg",
-    "thumb": "./assets/photos/petra.jpg",
+    "image": "./assets/photos/petra.webp",
+    "thumb": "./assets/photos/petra.webp",
     "credit": "https://commons.wikimedia.org/wiki/File:Al_Deir_Petra.JPG",
-    "fallbackImg": "./assets/photos/petra.jpg",
+    "fallbackImg": "./assets/photos/petra.webp",
     "photoFact": "The Nabataeans engineered ceramic pipes and cisterns to sustain a desert city of 20,000+."
   },
   {
@@ -508,10 +508,10 @@ window.DESTINATIONS = [
     "currency": "Argentine Peso (ARS) / Brazilian Real (BRL)",
     "language": "Spanish, Portuguese",
     "flight": "~16 hr+ (via Buenos Aires or São Paulo)",
-    "image": "./assets/photos/iguazu.jpg",
-    "thumb": "./assets/photos/iguazu.jpg",
+    "image": "./assets/photos/iguazu.webp",
+    "thumb": "./assets/photos/iguazu.webp",
     "credit": "https://commons.wikimedia.org/wiki/File:Aerial_Foz_de_Igua%C3%A7u_26_Nov_2005.jpg",
-    "fallbackImg": "./assets/photos/iguazu.jpg",
+    "fallbackImg": "./assets/photos/iguazu.webp",
     "photoFact": "Iguazu's 275 cascades span 2.7 km—nearly three times the width of Niagara Falls."
   },
   {
@@ -551,10 +551,10 @@ window.DESTINATIONS = [
     "currency": "Vietnamese Dong (VND)",
     "language": "Vietnamese",
     "flight": "~10 hr (to Hanoi + 2.5 hr drive)",
-    "image": "./assets/photos/halong.jpg",
-    "thumb": "./assets/photos/halong.jpg",
+    "image": "./assets/photos/halong.webp",
+    "thumb": "./assets/photos/halong.webp",
     "credit": "https://commons.wikimedia.org/wiki/File:Ha_Long_Bay_in_2019.jpg",
-    "fallbackImg": "./assets/photos/halong.jpg",
+    "fallbackImg": "./assets/photos/halong.webp",
     "photoFact": "Over 1,600 limestone karst towers rise from the Gulf of Tonkin, formed over 500 million years."
   },
   {
@@ -595,10 +595,10 @@ window.DESTINATIONS = [
     "currency": "Swiss Franc (CHF)",
     "language": "German, French",
     "flight": "~3 hr (to Zurich/Geneva + scenic train)",
-    "image": "./assets/photos/matterhorn.jpg",
-    "thumb": "./assets/photos/matterhorn.jpg",
+    "image": "./assets/photos/matterhorn.webp",
+    "thumb": "./assets/photos/matterhorn.webp",
     "credit": "https://commons.wikimedia.org/wiki/File:Matterhorn_from_Domh%C3%BCtte_-_2.jpg",
-    "fallbackImg": "./assets/photos/matterhorn.jpg",
+    "fallbackImg": "./assets/photos/matterhorn.webp",
     "photoFact": "The Matterhorn's pyramid shape was carved by four glaciers eroding the peak simultaneously."
   },
   {
@@ -636,10 +636,10 @@ window.DESTINATIONS = [
       "Galata Tower, Karaköy, and Kadıköy"
     ],
     "tip": "Pick up an Istanbulkart at the airport or tram station—it works on metros, trams, ferries, and Marmaray.",
-    "image": "./assets/photos/istanbul.jpg",
-    "thumb": "./assets/photos/istanbul.jpg",
+    "image": "./assets/photos/istanbul.webp",
+    "thumb": "./assets/photos/istanbul.webp",
     "credit": "https://commons.wikimedia.org/wiki/File:Historical_peninsula_and_modern_skyline_of_Istanbul.jpg",
-    "fallbackImg": "./assets/photos/istanbul.jpg",
+    "fallbackImg": "./assets/photos/istanbul.webp",
     "photoFact": "Istanbul is the world's only major metropolis spanning two continents: Europe and Asia."
   },
   {
@@ -677,10 +677,10 @@ window.DESTINATIONS = [
       "Boat trip on the Euphrates at Rumkale"
     ],
     "tip": "Arrive at traditional pastry shops early in the morning for warm katmer and freshly baked baklava.",
-    "image": "./assets/photos/gaziantep.jpg",
-    "thumb": "./assets/photos/gaziantep.jpg",
+    "image": "./assets/photos/gaziantep.webp",
+    "thumb": "./assets/photos/gaziantep.webp",
     "credit": "https://commons.wikimedia.org/wiki/File:AntepKale2_%28cropped%29.jpg",
-    "fallbackImg": "./assets/photos/gaziantep.jpg",
+    "fallbackImg": "./assets/photos/gaziantep.webp",
     "photoFact": "Gaziantep's Zeugma Museum holds Roman mosaics preserved for 2,000 years beneath silt."
   },
   {
@@ -718,10 +718,10 @@ window.DESTINATIONS = [
       "Sunset tea overlooking Mesopotamia"
     ],
     "tip": "Wear sturdy, non-slip shoes—Old Mardin is built on steep stone staircases and cobbled lanes.",
-    "image": "./assets/photos/mardin.jpg",
-    "thumb": "./assets/photos/mardin.jpg",
+    "image": "./assets/photos/mardin.webp",
+    "thumb": "./assets/photos/mardin.webp",
     "credit": "https://commons.wikimedia.org/wiki/File:Mardin%2C_Mardin_Merkez-Mardin%2C_Turkey_-_panoramio_%281%29.jpg",
-    "fallbackImg": "./assets/photos/mardin.jpg",
+    "fallbackImg": "./assets/photos/mardin.webp",
     "photoFact": "Mardin's golden limestone darkens gracefully in sunlight and stays cool inside vaulted rooms."
   },
   {
@@ -760,10 +760,10 @@ window.DESTINATIONS = [
       "Sunken village boat tour in Halfeti"
     ],
     "tip": "Summer temperatures regularly exceed 40°C; visit Göbeklitepe early in the morning and carry water.",
-    "image": "./assets/photos/sanliurfa.jpg",
-    "thumb": "./assets/photos/sanliurfa.jpg",
+    "image": "./assets/photos/sanliurfa.webp",
+    "thumb": "./assets/photos/sanliurfa.webp",
     "credit": "https://commons.wikimedia.org/wiki/File:Mevlid-i_Halil_Mosque_19.jpg",
-    "fallbackImg": "./assets/photos/sanliurfa.jpg",
+    "fallbackImg": "./assets/photos/sanliurfa.webp",
     "photoFact": "Göbeklitepe's T-shaped stone pillars predate Stonehenge by roughly 6,000 years."
   },
   {
@@ -802,10 +802,10 @@ window.DESTINATIONS = [
       "Boztepe tea overlooking the Black Sea"
     ],
     "tip": "Even in summer, pack a waterproof jacket and fleece for the mountain plateaus—fog and rain roll in quickly.",
-    "image": "./assets/photos/trabzon.jpg",
-    "thumb": "./assets/photos/trabzon.jpg",
+    "image": "./assets/photos/trabzon.webp",
+    "thumb": "./assets/photos/trabzon.webp",
     "credit": "https://en.wikipedia.org/wiki/Sumela%20Monastery",
-    "fallbackImg": "./assets/photos/trabzon.jpg",
+    "fallbackImg": "./assets/photos/trabzon.webp",
     "photoFact": "Sümela Monastery clings to a sheer cliff 1,200 meters above the Altındere Valley."
   },
   {
@@ -845,10 +845,10 @@ window.DESTINATIONS = [
       "Hillside wine village of Şirince"
     ],
     "tip": "Use the İZBAN suburban rail to reach Selçuk (Ephesus) easily and affordably from central İzmir.",
-    "image": "./assets/photos/izmir.jpg",
-    "thumb": "./assets/photos/izmir.jpg",
+    "image": "./assets/photos/izmir.webp",
+    "thumb": "./assets/photos/izmir.webp",
     "credit": "https://commons.wikimedia.org/wiki/File:Cumhuriyet_Square.jpg",
-    "fallbackImg": "./assets/photos/izmir.jpg",
+    "fallbackImg": "./assets/photos/izmir.webp",
     "photoFact": "Ephesus's Library of Celsus once held 12,000 scrolls in double-walled humidity-proof chambers."
   },
   {
@@ -887,10 +887,10 @@ window.DESTINATIONS = [
       "Antalya Archaeological Museum"
     ],
     "tip": "Tap a contactless bank card or Antalyakart on trams and buses; visit ancient ruins early in summer to beat the heat.",
-    "image": "./assets/photos/antalya.jpg",
-    "thumb": "./assets/photos/antalya.jpg",
+    "image": "./assets/photos/antalya.webp",
+    "thumb": "./assets/photos/antalya.webp",
     "credit": "https://commons.wikimedia.org/wiki/File:Falezlerden_Antalya_Konyaalt%C4%B1_Plaj%C4%B1na_do%C4%9Fru_bir_g%C3%B6r%C3%BCn%C3%BCm.jpg",
-    "fallbackImg": "./assets/photos/antalya.jpg",
+    "fallbackImg": "./assets/photos/antalya.webp",
     "photoFact": "Lower Düden Waterfall plunges 40 meters directly off limestone cliffs into the Mediterranean."
   },
   {
@@ -929,10 +929,10 @@ window.DESTINATIONS = [
       "Çatalhöyük Neolithic archaeological site"
     ],
     "tip": "High-speed trains (YHT) connect Konya smoothly with Ankara and Istanbul; the flat city center is easy to explore by tram.",
-    "image": "./assets/photos/konya.jpg",
-    "thumb": "./assets/photos/konya.jpg",
+    "image": "./assets/photos/konya.webp",
+    "thumb": "./assets/photos/konya.webp",
     "credit": "https://commons.wikimedia.org/wiki/File:Konyaaltincarsi.jpg",
-    "fallbackImg": "./assets/photos/konya.jpg",
+    "fallbackImg": "./assets/photos/konya.webp",
     "photoFact": "Nearby Çatalhöyük (7400 BCE) had rooftop entrances instead of street doors."
   },
   {
@@ -970,10 +970,10 @@ window.DESTINATIONS = [
       "Kampong Glam, Little India, and Chinatown"
     ],
     "tip": "Tap your contactless Visa/Mastercard directly at MRT metro gates—no separate transit card needed.",
-    "image": "./assets/photos/singapur.jpg",
-    "thumb": "./assets/photos/singapur.jpg",
+    "image": "./assets/photos/singapur.webp",
+    "thumb": "./assets/photos/singapur.webp",
     "credit": "https://en.wikipedia.org/wiki/Marina%20Bay%20Sands",
-    "fallbackImg": "./assets/photos/singapur.jpg",
+    "fallbackImg": "./assets/photos/singapur.webp",
     "photoFact": "Supertrees at Gardens by the Bay harvest solar energy and collect rainwater for conservatories."
   },
   {
@@ -1012,10 +1012,10 @@ window.DESTINATIONS = [
       "Staying in a traditional courtyard riad"
     ],
     "tip": "Cars cannot enter most medina alleys; ask your riad to arrange a meet-and-greet transfer on arrival.",
-    "image": "./assets/photos/marakes.jpg",
-    "thumb": "./assets/photos/marakes.jpg",
+    "image": "./assets/photos/marakes.webp",
+    "thumb": "./assets/photos/marakes.webp",
     "credit": "https://commons.wikimedia.org/wiki/File:Marrakech%2C_Morocco_%285421595453%29_%285%29.jpg",
-    "fallbackImg": "./assets/photos/marakes.jpg",
+    "fallbackImg": "./assets/photos/marakes.webp",
     "photoFact": "Marrakech's red walls come from iron-rich local clay mixed with lime ('tabia')."
   },
   {
@@ -1054,10 +1054,10 @@ window.DESTINATIONS = [
       "South Coast waterfalls & Reynisfjara black beach"
     ],
     "tip": "Tap water is pure glacial spring water—bring a reusable bottle instead of buying bottled water.",
-    "image": "./assets/photos/reykjavik.jpg",
-    "thumb": "./assets/photos/reykjavik.jpg",
+    "image": "./assets/photos/reykjavik.webp",
+    "thumb": "./assets/photos/reykjavik.webp",
     "credit": "https://en.wikipedia.org/wiki/Hallgr%C3%ADmskirkja",
-    "fallbackImg": "./assets/photos/reykjavik.jpg",
+    "fallbackImg": "./assets/photos/reykjavik.webp",
     "photoFact": "Over 99% of Reykjavík's buildings are heated by natural volcanic geothermal water."
   },
   {
@@ -1098,10 +1098,10 @@ window.DESTINATIONS = [
       "Live Buena Vista-style music in neighborhood clubs"
     ],
     "tip": "Download offline maps (like Maps.me) before departure and carry cash (EUR/USD), as internet and card acceptance can be limited.",
-    "image": "./assets/photos/havana.jpg",
-    "thumb": "./assets/photos/havana.jpg",
+    "image": "./assets/photos/havana.webp",
+    "thumb": "./assets/photos/havana.webp",
     "credit": "https://commons.wikimedia.org/wiki/File:DJI_0197_crp_wiki.jpg",
-    "fallbackImg": "./assets/photos/havana.jpg",
+    "fallbackImg": "./assets/photos/havana.webp",
     "photoFact": "Old Havana's plazas preserve 16th–19th century Spanish baroque arches and fortresses."
   },
   {
@@ -1140,10 +1140,10 @@ window.DESTINATIONS = [
     "currency": "Euro (EUR)",
     "language": "Italian",
     "flight": "~2 hr 40 min (from Istanbul)",
-    "thumb": "./assets/photos/roma.jpg",
-    "image": "./assets/photos/roma.jpg",
+    "thumb": "./assets/photos/roma.webp",
+    "image": "./assets/photos/roma.webp",
     "credit": "https://commons.wikimedia.org/wiki/File:Colosseo_2020.jpg",
-    "fallbackImg": "./assets/photos/roma.jpg",
+    "fallbackImg": "./assets/photos/roma.webp",
     "photoFact": "The Pantheon's 43.3-meter dome remains the world's largest unreinforced concrete dome."
   },
   {
@@ -1182,10 +1182,10 @@ window.DESTINATIONS = [
     "currency": "Euro (EUR)",
     "language": "Spanish, Catalan",
     "flight": "~3 hr 30 min (from Istanbul)",
-    "thumb": "./assets/photos/barselona.jpg",
-    "image": "./assets/photos/barselona.jpg",
+    "thumb": "./assets/photos/barselona.webp",
+    "image": "./assets/photos/barselona.webp",
     "credit": "https://en.wikipedia.org/wiki/Barcelona",
-    "fallbackImg": "./assets/photos/barselona.jpg",
+    "fallbackImg": "./assets/photos/barselona.webp",
     "photoFact": "La Sagrada Família has been under construction since 1882 using Gaudí's geometric models."
   },
   {
@@ -1224,10 +1224,10 @@ window.DESTINATIONS = [
     "currency": "Pound Sterling (GBP)",
     "language": "English",
     "flight": "~4 hr (from Istanbul)",
-    "thumb": "./assets/photos/londra.jpg",
-    "image": "./assets/photos/londra.jpg",
+    "thumb": "./assets/photos/londra.webp",
+    "image": "./assets/photos/londra.webp",
     "credit": "https://commons.wikimedia.org/wiki/File:London_Skyline_%28125508655%29.jpeg",
-    "fallbackImg": "./assets/photos/londra.jpg",
+    "fallbackImg": "./assets/photos/londra.webp",
     "photoFact": "Tower Bridge's bascules still lift ~800 times a year for tall river vessels."
   },
   {
@@ -1266,10 +1266,10 @@ window.DESTINATIONS = [
     "currency": "Japanese Yen (JPY)",
     "language": "Japanese",
     "flight": "~11 hr 30 min (direct from Istanbul)",
-    "thumb": "./assets/photos/tokyo.jpg",
-    "image": "./assets/photos/tokyo.jpg",
+    "thumb": "./assets/photos/tokyo.webp",
+    "image": "./assets/photos/tokyo.webp",
     "credit": "https://commons.wikimedia.org/wiki/File:Skyscrapers_of_Shinjuku_2009_January.jpg",
-    "fallbackImg": "./assets/photos/tokyo.jpg",
+    "fallbackImg": "./assets/photos/tokyo.webp",
     "photoFact": "Shibuya Crossing sees up to 3,000 pedestrians cross during a single green light cycle."
   },
   {
@@ -1307,10 +1307,10 @@ window.DESTINATIONS = [
     "currency": "Thai Baht (THB)",
     "language": "Thai",
     "flight": "~9 hr 30 min (direct from Istanbul)",
-    "thumb": "./assets/photos/bangkok.jpg",
-    "image": "./assets/photos/bangkok.jpg",
+    "thumb": "./assets/photos/bangkok.webp",
+    "image": "./assets/photos/bangkok.webp",
     "credit": "https://commons.wikimedia.org/wiki/File:4Y1A1159_Bangkok_%2833536795515%29.jpg",
-    "fallbackImg": "./assets/photos/bangkok.jpg",
+    "fallbackImg": "./assets/photos/bangkok.webp",
     "photoFact": "Wat Arun's spires are inlaid with millions of colorful glazed porcelain shards."
   },
   {
@@ -1353,10 +1353,10 @@ window.DESTINATIONS = [
     "currency": "Indonesian Rupiah (IDR)",
     "language": "Indonesian, Balinese",
     "flight": "~13 hr (direct/1-stop from Istanbul)",
-    "thumb": "./assets/photos/bali.jpg",
-    "image": "./assets/photos/bali.jpg",
+    "thumb": "./assets/photos/bali.webp",
+    "image": "./assets/photos/bali.webp",
     "credit": "https://en.wikipedia.org/wiki/Bali",
-    "fallbackImg": "./assets/photos/bali.jpg",
+    "fallbackImg": "./assets/photos/bali.webp",
     "photoFact": "Bali's 1,000-year-old Subak rice-terrace irrigation system is a UNESCO World Heritage network."
   },
   {
@@ -1397,10 +1397,10 @@ window.DESTINATIONS = [
     "currency": "Egyptian Pound (EGP)",
     "language": "Arabic",
     "flight": "~2 hr 15 min (direct from Istanbul)",
-    "thumb": "./assets/photos/kahire.jpg",
-    "image": "./assets/photos/kahire.jpg",
+    "thumb": "./assets/photos/kahire.webp",
+    "image": "./assets/photos/kahire.webp",
     "credit": "https://commons.wikimedia.org/wiki/File:Cairo_From_Tower_%28cropped%29.jpg",
-    "fallbackImg": "./assets/photos/kahire.jpg",
+    "fallbackImg": "./assets/photos/kahire.webp",
     "photoFact": "The Great Pyramid of Giza was the tallest human-made structure on Earth for 3,800 years."
   },
   {
@@ -1440,10 +1440,10 @@ window.DESTINATIONS = [
     "currency": "US Dollar (USD)",
     "language": "English",
     "flight": "~10 hr 45 min (direct from Istanbul)",
-    "thumb": "./assets/photos/new-york.jpg",
-    "image": "./assets/photos/new-york.jpg",
+    "thumb": "./assets/photos/new-york.webp",
+    "image": "./assets/photos/new-york.webp",
     "credit": "https://commons.wikimedia.org/wiki/File:View_of_Empire_State_Building_from_Rockefeller_Center_New_York_City_dllu_%28cropped%29.jpg",
-    "fallbackImg": "./assets/photos/new-york.jpg",
+    "fallbackImg": "./assets/photos/new-york.webp",
     "photoFact": "Central Park covers 843 acres—larger than the entire principality of Monaco."
   },
   {
@@ -1484,10 +1484,10 @@ window.DESTINATIONS = [
     "currency": "Brazilian Real (BRL)",
     "language": "Portuguese",
     "flight": "~14 hr 30 min+ (via São Paulo)",
-    "thumb": "./assets/photos/rio.jpg",
-    "image": "./assets/photos/rio.jpg",
+    "thumb": "./assets/photos/rio.webp",
+    "image": "./assets/photos/rio.webp",
     "credit": "https://en.wikipedia.org/wiki/Rio%20de%20Janeiro",
-    "fallbackImg": "./assets/photos/rio.jpg",
+    "fallbackImg": "./assets/photos/rio.webp",
     "photoFact": "Christ the Redeemer's soapstone mosaic surface resists rain, heat, and lightning strikes."
   },
   {
@@ -1527,10 +1527,10 @@ window.DESTINATIONS = [
     "currency": "Australian Dollar (AUD)",
     "language": "English",
     "flight": "~19 hr+ (1-stop from Istanbul)",
-    "thumb": "./assets/photos/sidney.jpg",
-    "image": "./assets/photos/sidney.jpg",
+    "thumb": "./assets/photos/sidney.webp",
+    "image": "./assets/photos/sidney.webp",
     "credit": "https://en.wikipedia.org/wiki/Sydney",
-    "fallbackImg": "./assets/photos/sidney.jpg",
+    "fallbackImg": "./assets/photos/sidney.webp",
     "photoFact": "Sydney Opera House's sail roofs are covered with over 1 million self-cleaning Swedish tiles."
   },
   {
@@ -1569,10 +1569,10 @@ window.DESTINATIONS = [
     "currency": "South Korean Won (KRW)",
     "language": "Korean",
     "flight": "~10 hr (direct from Istanbul)",
-    "thumb": "./assets/photos/seul.jpg",
-    "image": "./assets/photos/seul.jpg",
+    "thumb": "./assets/photos/seul.webp",
+    "image": "./assets/photos/seul.webp",
     "credit": "https://en.wikipedia.org/wiki/Seoul",
-    "fallbackImg": "./assets/photos/seul.jpg",
+    "fallbackImg": "./assets/photos/seul.webp",
     "photoFact": "Traditional Korean hanok roofs curve upward ('cheoma') to admit low winter sun and block summer glare."
   },
   {
@@ -1611,10 +1611,10 @@ window.DESTINATIONS = [
     "currency": "Czech Koruna (CZK)",
     "language": "Czech",
     "flight": "~2 hr 45 min (direct from Istanbul)",
-    "thumb": "./assets/photos/prag.jpg",
-    "image": "./assets/photos/prag.jpg",
+    "thumb": "./assets/photos/prag.webp",
+    "image": "./assets/photos/prag.webp",
     "credit": "https://en.wikipedia.org/wiki/Prague",
-    "fallbackImg": "./assets/photos/prag.jpg",
+    "fallbackImg": "./assets/photos/prag.webp",
     "photoFact": "Prague's Astronomical Clock has kept ticking since 1410—the oldest working clock of its kind."
   },
   {
@@ -1653,10 +1653,10 @@ window.DESTINATIONS = [
     "currency": "Euro (EUR)",
     "language": "Croatian",
     "flight": "~2 hr (direct from Istanbul)",
-    "thumb": "./assets/photos/dubrovnik.jpg",
-    "image": "./assets/photos/dubrovnik.jpg",
+    "thumb": "./assets/photos/dubrovnik.webp",
+    "image": "./assets/photos/dubrovnik.webp",
     "credit": "https://commons.wikimedia.org/wiki/File:The_walls_of_the_fortress_and_View_of_the_old_city._panorama.jpg",
-    "fallbackImg": "./assets/photos/dubrovnik.jpg",
+    "fallbackImg": "./assets/photos/dubrovnik.webp",
     "photoFact": "Dubrovnik's 2-km stone walls never fell to a siege during the Republic of Ragusa."
   },
   {
@@ -1694,10 +1694,10 @@ window.DESTINATIONS = [
     "currency": "Euro (EUR)",
     "language": "Italian",
     "flight": "~2 hr 20 min (to Naples + 1.5 hr transfer)",
-    "thumb": "./assets/photos/amalfi.jpg",
-    "image": "./assets/photos/amalfi.jpg",
+    "thumb": "./assets/photos/amalfi.webp",
+    "image": "./assets/photos/amalfi.webp",
     "credit": "https://commons.wikimedia.org/wiki/File:Amalfi_Coast_%28Italy%2C_October_2020%29_-_75_%2850558355441%29.jpg",
-    "fallbackImg": "./assets/photos/amalfi.jpg",
+    "fallbackImg": "./assets/photos/amalfi.webp",
     "photoFact": "Steep Amalfi cliffside terraces were built by hand to cultivate fragrant 'Sfusato' lemons."
   },
   {
@@ -1738,10 +1738,10 @@ window.DESTINATIONS = [
     "currency": "US Dollar (USD)",
     "language": "Spanish",
     "flight": "~18 hr+ (via Quito or Guayaquil)",
-    "thumb": "./assets/photos/galapagos.jpg",
-    "image": "./assets/photos/galapagos.jpg",
+    "thumb": "./assets/photos/galapagos.webp",
+    "image": "./assets/photos/galapagos.webp",
     "credit": "https://commons.wikimedia.org/wiki/File:Lobo_marino_%28Zalophus_californianus_wollebaeki%29%2C_Punta_Pitt%2C_isla_de_San_Crist%C3%B3bal%2C_islas_Gal%C3%A1pagos%2C_Ecuador%2C_2015-07-24%2C_DD_11.JPG",
-    "fallbackImg": "./assets/photos/galapagos.jpg",
+    "fallbackImg": "./assets/photos/galapagos.webp",
     "photoFact": "Galápagos marine iguanas are the world's only sea-foraging lizards."
   },
   {
@@ -1781,10 +1781,10 @@ window.DESTINATIONS = [
     "currency": "Icelandic Króna (ISK)",
     "language": "Icelandic, English",
     "flight": "~6 hr+ (to Reykjavík + 5 hr drive)",
-    "thumb": "./assets/photos/jokulsarlon.jpg",
-    "image": "./assets/photos/jokulsarlon.jpg",
+    "thumb": "./assets/photos/jokulsarlon.webp",
+    "image": "./assets/photos/jokulsarlon.webp",
     "credit": "https://en.wikipedia.org/wiki/J%C3%B6kuls%C3%A1rl%C3%B3n",
-    "fallbackImg": "./assets/photos/jokulsarlon.jpg",
+    "fallbackImg": "./assets/photos/jokulsarlon.webp",
     "photoFact": "Some icebergs floating in Jökulsárlón contain 1,000-year-old compressed glacier ice."
   },
   {
@@ -1826,10 +1826,10 @@ window.DESTINATIONS = [
     "currency": "Tanzanian Shilling (TZS), USD accepted",
     "language": "Swahili, English",
     "flight": "~7 hr 30 min (direct from Istanbul)",
-    "thumb": "./assets/photos/zanzibar.jpg",
-    "image": "./assets/photos/zanzibar.jpg",
+    "thumb": "./assets/photos/zanzibar.webp",
+    "image": "./assets/photos/zanzibar.webp",
     "credit": "https://en.wikipedia.org/wiki/Zanzibar",
-    "fallbackImg": "./assets/photos/zanzibar.jpg",
+    "fallbackImg": "./assets/photos/zanzibar.webp",
     "photoFact": "Stone Town's carved wooden doors display brass spikes—an Indian-inspired design tradition."
   },
   {
@@ -1869,10 +1869,10 @@ window.DESTINATIONS = [
     "currency": "Tanzanian Shilling (TZS), USD widely used",
     "language": "Swahili, English",
     "flight": "~7 hr 30 min (to Kilimanjaro + bush flight/drive)",
-    "thumb": "./assets/photos/serengeti.jpg",
-    "image": "./assets/photos/serengeti.jpg",
+    "thumb": "./assets/photos/serengeti.webp",
+    "image": "./assets/photos/serengeti.webp",
     "credit": "https://commons.wikimedia.org/wiki/File:Serengeti-Landscape-2012.JPG",
-    "fallbackImg": "./assets/photos/serengeti.jpg",
+    "fallbackImg": "./assets/photos/serengeti.webp",
     "photoFact": "Over 1.5 million wildebeest and 250,000 zebras migrate annually across the Serengeti."
   },
   {
@@ -1909,10 +1909,10 @@ window.DESTINATIONS = [
     "currency": "US Dollar (USD)",
     "language": "English",
     "flight": "~13 hr 30 min (to San Francisco + 4 hr drive)",
-    "thumb": "./assets/photos/yosemite.jpg",
-    "image": "./assets/photos/yosemite.jpg",
+    "thumb": "./assets/photos/yosemite.webp",
+    "image": "./assets/photos/yosemite.webp",
     "credit": "https://en.wikipedia.org/wiki/Yosemite_National_Park",
-    "fallbackImg": "./assets/photos/yosemite.jpg",
+    "fallbackImg": "./assets/photos/yosemite.webp",
     "photoFact": "El Capitan is a single unbroken granite monolith rising 900 meters straight from the valley floor."
   },
   {
@@ -1950,10 +1950,10 @@ window.DESTINATIONS = [
     "currency": "Euro (EUR)",
     "language": "Croatian",
     "flight": "~2 hr 15 min (to Zagreb + 2 hr drive)",
-    "thumb": "./assets/photos/plitvice.jpg",
-    "image": "./assets/photos/plitvice.jpg",
+    "thumb": "./assets/photos/plitvice.webp",
+    "image": "./assets/photos/plitvice.webp",
     "credit": "https://en.wikipedia.org/wiki/Plitvice_Lakes_National_Park",
-    "fallbackImg": "./assets/photos/plitvice.jpg",
+    "fallbackImg": "./assets/photos/plitvice.webp",
     "photoFact": "Plitvice's 16 lakes change color from azure to emerald depending on mineral content and sunlight."
   },
   {
@@ -1992,10 +1992,10 @@ window.DESTINATIONS = [
     "currency": "Seychellois Rupee (SCR)",
     "language": "Seychellois Creole, English, French",
     "flight": "~7 hr 30 min (direct seasonal / 1-stop)",
-    "thumb": "./assets/photos/seyseller.jpg",
-    "image": "./assets/photos/seyseller.jpg",
+    "thumb": "./assets/photos/seyseller.webp",
+    "image": "./assets/photos/seyseller.webp",
     "credit": "https://en.wikipedia.org/wiki/Seychelles",
-    "fallbackImg": "./assets/photos/seyseller.jpg",
+    "fallbackImg": "./assets/photos/seyseller.webp",
     "photoFact": "Seychelles' granite boulders are 750 million years old—left behind when Gondwana split."
   },
   {
@@ -2035,10 +2035,10 @@ window.DESTINATIONS = [
     "currency": "South Korean Won (KRW)",
     "language": "Korean",
     "flight": "~10 hr (to Seoul + 1 hr domestic flight)",
-    "thumb": "./assets/photos/jeju.jpg",
-    "image": "./assets/photos/jeju.jpg",
+    "thumb": "./assets/photos/jeju.webp",
+    "image": "./assets/photos/jeju.webp",
     "credit": "https://en.wikipedia.org/wiki/Jeju_Island",
-    "fallbackImg": "./assets/photos/jeju.jpg",
+    "fallbackImg": "./assets/photos/jeju.webp",
     "photoFact": "Jeju's Manjanggul lava tube stretches 7.4 km underground from ancient shield-volcano flows."
   },
   {
@@ -2079,10 +2079,10 @@ window.DESTINATIONS = [
     "currency": "Philippine Peso (PHP)",
     "language": "Filipino, English",
     "flight": "~13 hr+ (to Manila + 1.5 hr flight)",
-    "thumb": "./assets/photos/palawan.jpg",
-    "image": "./assets/photos/palawan.jpg",
+    "thumb": "./assets/photos/palawan.webp",
+    "image": "./assets/photos/palawan.webp",
     "credit": "https://en.wikipedia.org/wiki/El_Nido%2C_Palawan",
-    "fallbackImg": "./assets/photos/palawan.jpg",
+    "fallbackImg": "./assets/photos/palawan.webp",
     "photoFact": "El Nido's black marble cliffs tower 300 meters straight out of turquoise lagoons."
   },
   {
@@ -2120,10 +2120,10 @@ window.DESTINATIONS = [
     "currency": "Norwegian Krone (NOK)",
     "language": "Norwegian, English",
     "flight": "~4 hr (to Oslo + scenic drive/domestic flight)",
-    "thumb": "./assets/photos/geiranger.jpg",
-    "image": "./assets/photos/geiranger.jpg",
+    "thumb": "./assets/photos/geiranger.webp",
+    "image": "./assets/photos/geiranger.webp",
     "credit": "https://en.wikipedia.org/wiki/Geirangerfjord",
-    "fallbackImg": "./assets/photos/geiranger.jpg",
+    "fallbackImg": "./assets/photos/geiranger.webp",
     "photoFact": "The Seven Sisters waterfall drops 250 meters directly into the saltwater fjord below."
   },
   {
@@ -2162,10 +2162,10 @@ window.DESTINATIONS = [
     "currency": "US Dollar (USD)",
     "language": "English",
     "flight": "~14 hr+ (to Phoenix or Las Vegas + 4 hr drive)",
-    "thumb": "./assets/photos/grand-canyon.jpg",
-    "image": "./assets/photos/grand-canyon.jpg",
+    "thumb": "./assets/photos/grand-canyon.webp",
+    "image": "./assets/photos/grand-canyon.webp",
     "credit": "https://en.wikipedia.org/wiki/Grand_Canyon",
-    "fallbackImg": "./assets/photos/grand-canyon.jpg",
+    "fallbackImg": "./assets/photos/grand-canyon.webp",
     "photoFact": "A 446-kilometer-long gorge carved by the Colorado River, exposing nearly two billion years of Earth's geology."
   },
   {
@@ -2204,10 +2204,10 @@ window.DESTINATIONS = [
     "currency": "US Dollar (USD)",
     "language": "English",
     "flight": "~13 hr 30 min (direct from Istanbul)",
-    "thumb": "./assets/photos/san-francisco.jpg",
-    "image": "./assets/photos/san-francisco.jpg",
+    "thumb": "./assets/photos/san-francisco.webp",
+    "image": "./assets/photos/san-francisco.webp",
     "credit": "https://en.wikipedia.org/wiki/San_Francisco",
-    "fallbackImg": "./assets/photos/san-francisco.jpg",
+    "fallbackImg": "./assets/photos/san-francisco.webp",
     "photoFact": "Steep Victorian-lined hills, historic cable cars, Alcatraz Island, and the crimson Golden Gate Bridge."
   },
   {
@@ -2247,10 +2247,10 @@ window.DESTINATIONS = [
     "currency": "US Dollar (USD)",
     "language": "English, Spanish",
     "flight": "~13 hr 45 min (direct from Istanbul)",
-    "thumb": "./assets/photos/los-angeles.jpg",
-    "image": "./assets/photos/los-angeles.jpg",
+    "thumb": "./assets/photos/los-angeles.webp",
+    "image": "./assets/photos/los-angeles.webp",
     "credit": "https://commons.wikimedia.org/wiki/File:Hollywood_sign_%288485145044%29.jpg",
-    "fallbackImg": "./assets/photos/los-angeles.jpg",
+    "fallbackImg": "./assets/photos/los-angeles.webp",
     "photoFact": "Palm-lined boulevards, Hollywood hills, Griffith Observatory views, and Pacific surf beaches from Santa Monica to Malibu."
   },
   {
@@ -2290,10 +2290,10 @@ window.DESTINATIONS = [
     "currency": "Canadian Dollar (CAD)",
     "language": "English, French",
     "flight": "~12 hr+ (to Calgary + 1.5 hr drive)",
-    "thumb": "./assets/photos/banff.jpg",
-    "image": "./assets/photos/banff.jpg",
+    "thumb": "./assets/photos/banff.webp",
+    "image": "./assets/photos/banff.webp",
     "credit": "https://commons.wikimedia.org/wiki/File:Moraine_Lake_17092005.jpg",
-    "fallbackImg": "./assets/photos/banff.jpg",
+    "fallbackImg": "./assets/photos/banff.webp",
     "photoFact": "Canada's oldest national park, featuring emerald Lake Louise, Victoria Glacier, and wildlife-rich Rocky Mountain valleys."
   },
   {
@@ -2334,10 +2334,10 @@ window.DESTINATIONS = [
     "currency": "Mexican Peso (MXN)",
     "language": "Spanish",
     "flight": "~13 hr 30 min (direct/1-stop to Cancún)",
-    "thumb": "./assets/photos/meksika.jpg",
-    "image": "./assets/photos/meksika.jpg",
+    "thumb": "./assets/photos/meksika.webp",
+    "image": "./assets/photos/meksika.webp",
     "credit": "https://commons.wikimedia.org/wiki/File:Sobrevuelos_CDMX_HJ2A4913_%2825514321687%29_%28cropped%29.jpg",
-    "fallbackImg": "./assets/photos/meksika.jpg",
+    "fallbackImg": "./assets/photos/meksika.webp",
     "photoFact": "Ancient Mayan step-pyramids, cliffside Caribbean ruins at Tulum, and crystal-clear freshwater limestone cenotes."
   },
   {
@@ -2376,10 +2376,10 @@ window.DESTINATIONS = [
     "currency": "USD widely used / ZMW",
     "language": "English",
     "flight": "~12 hr+ (via Johannesburg or Nairobi)",
-    "thumb": "./assets/photos/victoria-falls.jpg",
-    "image": "./assets/photos/victoria-falls.jpg",
+    "thumb": "./assets/photos/victoria-falls.webp",
+    "image": "./assets/photos/victoria-falls.webp",
     "credit": "https://commons.wikimedia.org/wiki/File:Cataratas_Victoria%2C_Zambia-Zimbabue%2C_2018-07-27%2C_DD_04.jpg",
-    "fallbackImg": "./assets/photos/victoria-falls.jpg",
+    "fallbackImg": "./assets/photos/victoria-falls.webp",
     "photoFact": "Known locally as Mosi-oa-Tunya ('The Smoke That Thunders')—the world's largest sheet of falling water."
   },
   {
@@ -2420,10 +2420,10 @@ window.DESTINATIONS = [
     "currency": "South African Rand (ZAR)",
     "language": "English, Afrikaans, Xhosa",
     "flight": "~11 hr (direct/1-stop from Istanbul)",
-    "thumb": "./assets/photos/cape-town.jpg",
-    "image": "./assets/photos/cape-town.jpg",
+    "thumb": "./assets/photos/cape-town.webp",
+    "image": "./assets/photos/cape-town.webp",
     "credit": "https://en.wikipedia.org/wiki/Cape_Town",
-    "fallbackImg": "./assets/photos/cape-town.jpg",
+    "fallbackImg": "./assets/photos/cape-town.webp",
     "photoFact": "Flat-topped Table Mountain towering over Atlantic surf beaches, colorful Bo-Kaap lanes, and African penguin colonies."
   },
   {
@@ -2462,10 +2462,10 @@ window.DESTINATIONS = [
     "currency": "UAE Dirham (AED)",
     "language": "Arabic, English",
     "flight": "~4 hr 30 min (direct from Istanbul)",
-    "thumb": "./assets/photos/dubai.jpg",
-    "image": "./assets/photos/dubai.jpg",
+    "thumb": "./assets/photos/dubai.webp",
+    "image": "./assets/photos/dubai.webp",
     "credit": "https://en.wikipedia.org/wiki/Dubai",
-    "fallbackImg": "./assets/photos/dubai.jpg",
+    "fallbackImg": "./assets/photos/dubai.webp",
     "photoFact": "Futuristic desert metropolis home to the 828-meter Burj Khalifa, Palm Jumeirah, and historic Al Fahidi wind-tower lanes."
   },
   {
@@ -2504,10 +2504,10 @@ window.DESTINATIONS = [
     "currency": "Indian Rupee (INR)",
     "language": "Hindi, English",
     "flight": "~6 hr 30 min (to Delhi + 2 hr Gatimaan Express train)",
-    "thumb": "./assets/photos/tac-mahal.jpg",
-    "image": "./assets/photos/tac-mahal.jpg",
+    "thumb": "./assets/photos/tac-mahal.webp",
+    "image": "./assets/photos/tac-mahal.webp",
     "credit": "https://commons.wikimedia.org/wiki/File:Taj_Mahal_%28Edited%29.jpeg",
-    "fallbackImg": "./assets/photos/tac-mahal.jpg",
+    "fallbackImg": "./assets/photos/tac-mahal.webp",
     "photoFact": "The ivory-white marble mausoleum on the Yamuna River, inlaid with semi-precious stones and symmetrical Mughal gardens."
   },
   {
@@ -2545,10 +2545,10 @@ window.DESTINATIONS = [
     "currency": "New Zealand Dollar (NZD)",
     "language": "English, Māori",
     "flight": "~22 hr+ (via Auckland/Singapore)",
-    "thumb": "./assets/photos/queenstown.jpg",
-    "image": "./assets/photos/queenstown.jpg",
+    "thumb": "./assets/photos/queenstown.webp",
+    "image": "./assets/photos/queenstown.webp",
     "credit": "https://commons.wikimedia.org/wiki/File:Queenstown_1_%288168013172%29.jpg",
-    "fallbackImg": "./assets/photos/queenstown.jpg",
+    "fallbackImg": "./assets/photos/queenstown.webp",
     "photoFact": "Alpine adventure capital beside glacial Lake Wakatipu, gateway to the towering fjords of Milford Sound."
   }
 ];
@@ -2556,7 +2556,7 @@ window.DESTINATIONS = [
 // Photos ship with the site (./assets/photos/<id>.jpg); the Wikimedia file name is
 // kept only for the licence credit link, so nothing depends on a remote image host.
 window.DESTINATIONS.forEach((d) => {
-  const local = `./assets/photos/${d.id}.jpg`;
+  const local = `./assets/photos/${d.id}.webp`;
   if (!d.image || !d.image.startsWith("./")) d.image = local;
   if (!d.thumb || !d.thumb.startsWith("./")) d.thumb = d.image;
   if (d.img && !/^https?:/.test(d.credit || "")) d.credit = COMMONS(d.img);

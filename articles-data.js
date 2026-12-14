@@ -5,7 +5,7 @@ window.ARTICLE_INDEX = [
     "desc": "A practical month-by-month guide to climate windows, shoulder seasons, daylight, altitude, rainfall and seasonal access across all 60 destinations.",
     "eyebrow": "Seasonal Planning",
     "minutes": 16,
-    "cover": "./assets/photos/geiranger.jpg"
+    "cover": "./assets/photos/geiranger.webp"
   },
   {
     "slug": "turkish-travel-guide-10-cities",
@@ -13,7 +13,7 @@ window.ARTICLE_INDEX = [
     "desc": "A regional guide to ten destinations in Türkiye, with historical context, local food, transport connections and realistic route options.",
     "eyebrow": "Türkiye",
     "minutes": 19,
-    "cover": "./assets/photos/istanbul.jpg"
+    "cover": "./assets/photos/istanbul.webp"
   },
   {
     "slug": "geology-of-our-planet",
@@ -21,7 +21,7 @@ window.ARTICLE_INDEX = [
     "desc": "Understand volcanic tuff, calderas, karst, travertine, glaciers, tectonic plates, river erosion and coral atolls through real destinations.",
     "eyebrow": "Earth Science",
     "minutes": 18,
-    "cover": "./assets/photos/grand-canyon.jpg"
+    "cover": "./assets/photos/grand-canyon.webp"
   },
   {
     "slug": "food-culture-around-the-world",
@@ -29,7 +29,7 @@ window.ARTICLE_INDEX = [
     "desc": "Explore regional ingredients, cooking traditions, shared meals and respectful dining practices across several world cuisines.",
     "eyebrow": "Food & Etiquette",
     "minutes": 18,
-    "cover": "./assets/turkish-food.jpg"
+    "cover": "./assets/turkish-food.webp"
   },
   {
     "slug": "unesco-world-heritage-guide",
@@ -37,7 +37,7 @@ window.ARTICLE_INDEX = [
     "desc": "Understand World Heritage criteria, nominations, property boundaries, conservation duties and responsible visiting through destination examples.",
     "eyebrow": "Heritage",
     "minutes": 16,
-    "cover": "./assets/photos/petra.jpg"
+    "cover": "./assets/photos/petra.webp"
   },
   {
     "slug": "budget-and-packing-guide",
@@ -45,7 +45,7 @@ window.ARTICLE_INDEX = [
     "desc": "A practical method for estimating transport, accommodation, food, activities and contingency costs, plus climate-based packing advice.",
     "eyebrow": "Practical",
     "minutes": 17,
-    "cover": "./assets/auto-industry.jpg"
+    "cover": "./assets/auto-industry.webp"
   },
   {
     "slug": "island-guide",
@@ -53,6 +53,6 @@ window.ARTICLE_INDEX = [
     "desc": "Compare six island destinations by geology, reefs, culture, transport, seasonal conditions and local conservation needs.",
     "eyebrow": "Islands",
     "minutes": 17,
-    "cover": "./assets/photos/maldivler.jpg"
+    "cover": "./assets/photos/maldivler.webp"
   }
 ];

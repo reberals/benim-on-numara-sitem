@@ -3,13 +3,13 @@
   // Safety net: if a local photo ever fails to load (missing file, bad path, a host that
   // serves the HTML but not the assets), swap in a themed photo instead of a broken icon.
   const THEME_FALLBACK = {
-    ada: "./assets/wp/volcanic-islands.jpg",
-    doga: "./assets/wp/norway-fjord.jpg",
-    sahil: "./assets/wp/tropical-lagoon.jpg",
-    sehir: "./assets/wp/mediterranean-coast.jpg",
-    tarih: "./assets/wp/kyoto-houses.jpg"
+    ada: "./assets/wp/volcanic-islands.webp",
+    doga: "./assets/wp/norway-fjord.webp",
+    sahil: "./assets/wp/tropical-lagoon.webp",
+    sehir: "./assets/wp/mediterranean-coast.webp",
+    tarih: "./assets/wp/kyoto-houses.webp"
   };
-  const GENERIC = "./assets/wp/mediterranean-coast.jpg";
+  const GENERIC = "./assets/wp/mediterranean-coast.webp";
 
   function themedFallback(id) {
     const d = (window.DESTINATIONS || []).find((x) => x.id === id);

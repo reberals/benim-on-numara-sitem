@@ -17,20 +17,20 @@
       .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
   const CARD_IMAGES = {
-    turkiye:"assets/photos/kapadokya.jpg", italya:"assets/photos/venedik.jpg", japonya:"assets/photos/kyoto.jpg",
-    abd:"assets/photos/new-york.jpg", fransa:"assets/photos/paris.jpg", ispanya:"assets/photos/barselona.jpg",
-    biryabirlesik:"assets/photos/londra.jpg", isvicre:"assets/photos/matterhorn.jpg", yunanistan:"assets/photos/santorini.jpg",
-    peru:"assets/photos/machu-picchu.jpg", urdun:"assets/photos/petra.jpg", vietnam:"assets/photos/halong.jpg",
-    kanada:"assets/photos/banff.jpg", maldivler:"assets/photos/maldivler.jpg", fransizpolinezyasi:"assets/photos/bora-bora.jpg",
-    singapur:"assets/photos/singapur.jpg", fas:"assets/photos/marakes.jpg", kuba:"assets/photos/havana.jpg",
-    tayland:"assets/photos/bangkok.jpg", endonezya:"assets/photos/bali.jpg", misir:"assets/photos/kahire.jpg",
-    brezilya:"assets/photos/rio.jpg", avustralya:"assets/photos/sidney.jpg", guneykore:"assets/photos/seul.jpg",
-    cekya:"assets/photos/prag.jpg", hirvatistan:"assets/photos/dubrovnik.jpg", ekvador:"assets/photos/galapagos.jpg",
-    izlanda:"assets/photos/reykjavik.jpg", tanzanya:"assets/photos/serengeti.jpg", seyseller:"assets/photos/seyseller.jpg",
-    filipinler:"assets/photos/palawan.jpg", norvec:"assets/photos/geiranger.jpg", meksika:"assets/photos/meksika.jpg",
-    zambiya:"assets/photos/victoria-falls.jpg", guneyafrika:"assets/photos/cape-town.jpg", bae:"assets/photos/dubai.jpg",
-    hindistan:"assets/photos/tac-mahal.jpg", yenizelanda:"assets/photos/queenstown.jpg", arjantin:"assets/photos/iguazu.jpg",
-    zimbabwe:"assets/photos/victoria-falls.jpg"
+    turkiye:"assets/photos/kapadokya.webp", italya:"assets/photos/venedik.webp", japonya:"assets/photos/kyoto.webp",
+    abd:"assets/photos/new-york.webp", fransa:"assets/photos/paris.webp", ispanya:"assets/photos/barselona.webp",
+    biryabirlesik:"assets/photos/londra.webp", isvicre:"assets/photos/matterhorn.webp", yunanistan:"assets/photos/santorini.webp",
+    peru:"assets/photos/machu-picchu.webp", urdun:"assets/photos/petra.webp", vietnam:"assets/photos/halong.webp",
+    kanada:"assets/photos/banff.webp", maldivler:"assets/photos/maldivler.webp", fransizpolinezyasi:"assets/photos/bora-bora.webp",
+    singapur:"assets/photos/singapur.webp", fas:"assets/photos/marakes.webp", kuba:"assets/photos/havana.webp",
+    tayland:"assets/photos/bangkok.webp", endonezya:"assets/photos/bali.webp", misir:"assets/photos/kahire.webp",
+    brezilya:"assets/photos/rio.webp", avustralya:"assets/photos/sidney.webp", guneykore:"assets/photos/seul.webp",
+    cekya:"assets/photos/prag.webp", hirvatistan:"assets/photos/dubrovnik.webp", ekvador:"assets/photos/galapagos.webp",
+    izlanda:"assets/photos/reykjavik.webp", tanzanya:"assets/photos/serengeti.webp", seyseller:"assets/photos/seyseller.webp",
+    filipinler:"assets/photos/palawan.webp", norvec:"assets/photos/geiranger.webp", meksika:"assets/photos/meksika.webp",
+    zambiya:"assets/photos/victoria-falls.webp", guneyafrika:"assets/photos/cape-town.webp", bae:"assets/photos/dubai.webp",
+    hindistan:"assets/photos/tac-mahal.webp", yenizelanda:"assets/photos/queenstown.webp", arjantin:"assets/photos/iguazu.webp",
+    zimbabwe:"assets/photos/victoria-falls.webp"
   };
   const state = { region: "all", q: "" };
   const listEl = document.getElementById("countryList");
@@ -49,7 +49,7 @@
   }
 
   function card(c) {
-    const image = CARD_IMAGES[c.slug] || "assets/wp/world-cuisine.jpg";
+    const image = CARD_IMAGES[c.slug] || "assets/wp/world-cuisine.webp";
     return `<article class="country-card">
       <a class="country-card-photo" href="./${c.slug}-history.html" aria-label="Explore ${c.name}">
         <img src="./${image}" alt="${c.name} — country landscape and heritage" loading="lazy" decoding="async" width="640" height="360">
