@@ -213,7 +213,9 @@
       source.href = photo.page;
       source.target = "_blank";
       source.rel = "noopener noreferrer";
-      source.textContent = "Wikimedia Commons";
+      source.textContent = String(photo.source || "").indexOf("./assets/") === 0
+        ? "Local editorial image"
+        : "Wikimedia Commons";
       caption.appendChild(title);
       caption.appendChild(source);
       figure.appendChild(link);
@@ -236,13 +238,13 @@
     var pageType = /-history\.html$/i.test(file) ? "history" :
       (/-politics\.html$/i.test(file) ? "politics" : "fun");
     var excluded = /what would you like|research sources|keep reading|references|further reading/i;
-    var headings = Array.prototype.slice.call(main.querySelectorAll("h2, h3")).filter(function (heading) {
+    var headings = Array.prototype.slice.call(main.querySelectorAll("h2")).filter(function (heading) {
       if (!heading.closest("section")) return false;
-      if (heading.closest(".country-search-panel, .country-subnav, .country-links, .country-facts")) return false;
+      if (heading.closest(".country-search-panel, .country-subnav, .country-links, .country-facts, .encyclopedia-depth")) return false;
       if (excluded.test(heading.textContent || "")) return false;
       if (heading.parentElement.querySelector(":scope > .country-gallery")) return false;
       return true;
-    });
+    }).slice(0, 8);
     if (!headings.length) return;
     var usedFiles = new Set();
     var coverImage = main.querySelector(".country-cover img");
@@ -255,6 +257,18 @@
       return source && (source.indexOf("assets/") === 0 || source.indexOf("./assets/") === 0);
     }).map(function (source) {
       return source.indexOf("./") === 0 ? source : "./" + source;
+    });
+    fallbackVisuals = fallbackVisuals.filter(function (source, index, sources) {
+      return sources.indexOf(source) === index;
+    });
+    var extraVisuals = [
+      "./assets/wp/world-cuisine.webp",
+      "./assets/wp/american-landmarks.webp",
+      "./assets/wp/mediterranean-coast.webp",
+      "./assets/wp/african-safari.webp"
+    ];
+    extraVisuals.forEach(function (source) {
+      if (fallbackVisuals.length < 3 && fallbackVisuals.indexOf(source) === -1) fallbackVisuals.push(source);
     });
     function renderFallbackGallery(gallery, headingText) {
       var photos = fallbackVisuals.length
