@@ -1735,6 +1735,98 @@ h2 em, h1 em { font-style: italic; color: var(--accent); font-weight: 400; }
   .photo-license-note { grid-template-columns: 1fr; }
 }
 
+.encyclopedia-depth {
+  max-width: 1060px;
+  margin: 44px auto;
+  padding: 32px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: rgba(251,248,242,.88);
+  box-shadow: var(--shadow);
+}
+.encyclopedia-depth > h2 {
+  max-width: 20ch;
+  margin: 8px 0 18px;
+  font-size: clamp(2.2rem, 5vw, 3.7rem);
+}
+.encyclopedia-summary {
+  max-width: 76ch;
+  font-size: 1.04rem;
+  line-height: 1.86;
+  color: var(--ink);
+  padding: 16px 18px;
+  border-left: 4px solid var(--accent);
+  border-radius: 10px;
+  background: var(--card);
+}
+.encyclopedia-depth-topic {
+  padding: 24px 0 8px;
+  border-bottom: 1px solid var(--line);
+}
+.encyclopedia-depth-topic h2 {
+  max-width: 22ch;
+  margin: 0 0 12px;
+  color: var(--teal);
+  font-size: clamp(1.55rem, 3vw, 2.25rem);
+}
+.encyclopedia-depth-topic p,
+.encyclopedia-source-list p {
+  max-width: 76ch;
+  color: var(--ink-2);
+  line-height: 1.86;
+  text-wrap: pretty;
+}
+.encyclopedia-source-list {
+  margin-top: 28px;
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+.encyclopedia-source-list h2 { font-size: 1.55rem; margin-bottom: 12px; }
+.encyclopedia-source-list ul { margin: 0 0 12px; padding-left: 20px; line-height: 1.75; }
+
+.article-encyclopedia-extension {
+  max-width: 1060px;
+  margin: 44px auto;
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: rgba(251,248,242,.88);
+  box-shadow: var(--shadow);
+}
+.article-reference-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: 12px;
+  margin: 18px 0;
+}
+.article-reference-grid article {
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+.article-reference-grid h3 { margin: 0 0 8px; color: var(--teal); }
+.article-reference-grid p { margin: 0; color: var(--ink-2); line-height: 1.75; }
+.article-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: 12px;
+  margin: 24px 0;
+}
+.article-photo-grid figure { margin: 0; overflow: hidden; border-radius: 16px; background: var(--card); border: 1px solid var(--line); }
+.article-photo-grid img { width: 100%; aspect-ratio: 16/10; height: auto; object-fit: cover; }
+.article-photo-grid figcaption { padding: 10px 12px; color: var(--ink-2); font-size: .78rem; }
+.article-source-list { padding-left: 20px; line-height: 1.8; }
+.article-update-note { padding: 12px 14px; border-left: 4px solid var(--accent); background: var(--card); border-radius: 10px; }
+@media (max-width: 800px) {
+  .article-reference-grid,
+  .article-photo-grid { grid-template-columns: 1fr; }
+  .encyclopedia-depth,
+  .article-encyclopedia-extension { margin: 30px 8px; padding: 20px 16px; }
+}
+
 .editorial-byline {
   display: flex;
   flex-wrap: wrap;

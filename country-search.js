@@ -190,7 +190,9 @@
       link.rel = "noopener noreferrer";
       link.className = "country-gallery-image-link";
       var img = document.createElement("img");
-      img.src = optimizedImageUrl(photo.source, 720, 480);
+      img.src = /^\.?\//.test(photo.source)
+        ? photo.source
+        : optimizedImageUrl(photo.source, 720, 480);
       img.dataset.fallbackSrc = photo.source;
       img.alt = country + " — " + headingText + " — " + photo.title;
       img.loading = "lazy";
@@ -244,6 +246,38 @@
     if (!headings.length) return;
     var usedFiles = new Set();
     var coverImage = main.querySelector(".country-cover img");
+    var slugMatch = file.match(/^(.*)-(history|politics|fun)$/i);
+    var slug = slugMatch ? slugMatch[1] : "";
+    var fallbackVisuals = slug && VISUALS[slug] ? VISUALS[slug] : (
+      coverImage ? [coverImage.getAttribute("src"), "assets/wp/world-cuisine.webp", "assets/wp/american-landmarks.webp"] : []
+    );
+    fallbackVisuals = fallbackVisuals.filter(function (source) {
+      return source && (source.indexOf("assets/") === 0 || source.indexOf("./assets/") === 0);
+    }).map(function (source) {
+      return source.indexOf("./") === 0 ? source : "./" + source;
+    });
+    function renderFallbackGallery(gallery, headingText) {
+      var photos = fallbackVisuals.length
+        ? fallbackVisuals.slice(0, 3).map(function (source, index) {
+            var labels = ["Landscape and heritage", "Public life and place", "Culture and everyday life"];
+            var page = "./" + (slug ? slug : "countries") + "-" + pageType + ".html";
+            return { title: labels[index], source: source, page: page };
+          })
+        : [];
+      if (!photos.length) {
+        galleryTextFallback(gallery);
+        return;
+      }
+      renderCountryGallery(gallery, photos, country, headingText);
+    }
+    function galleryTextFallback(target) {
+      target.innerHTML =
+        '<div class="country-gallery-grid">' +
+          '<figure class="country-gallery-card"><span>No alternate photo was available for this section.</span></figure>' +
+        '</div>';
+      target.dataset.state = "loaded";
+      target.setAttribute("aria-busy", "false");
+    }
     if (coverImage) {
       var coverFile = (coverImage.getAttribute("src") || "").split("/").pop().replace(/\.[^.]+$/, "");
       if (coverFile) usedFiles.add("file:" + fold(coverFile.replace(/[-_]+/g, " ")));
@@ -274,14 +308,10 @@
         if (photos.length) {
           renderCountryGallery(gallery, photos, country, gallery.dataset.heading);
         } else {
-          gallery.textContent = "No matching photographs were returned for this topic.";
-          gallery.dataset.state = "empty";
-          gallery.setAttribute("aria-busy", "false");
+          renderFallbackGallery(gallery, gallery.dataset.heading);
         }
       } catch (error) {
-        gallery.textContent = "The photo gallery could not be loaded. Check your connection and reload the page.";
-        gallery.dataset.state = "error";
-        gallery.setAttribute("aria-busy", "false");
+        renderFallbackGallery(gallery, gallery.dataset.heading);
       }
     }
 
