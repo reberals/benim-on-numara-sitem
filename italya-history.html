@@ -182,5 +182,81 @@
 <p class="footer-credits">Photos: <a href="https://commons.wikimedia.org/" rel="noopener" target="_blank">Wikimedia Commons</a> (CC licenses) · Maps: Google Maps · Weather: <a href="https://open-meteo.com/" rel="noopener" target="_blank">Open-Meteo</a>.</p>
 </footer>
 <script src="./country-quiz.js"></script>
-<script defer="True" src="./country-search-index.js"></script><script defer="True" src="./country-gallery-runtime.js?v=20261214g"></script><script src="./country-enhancements.js"></script></body>
+<script defer="True" src="./country-search-index.js"></script><script src="./country-enhancements.js"></script><script>
+(function(){
+  "use strict";
+  var visualMap={
+    turkiye:["assets/photos/kapadokya.webp","assets/photos/istanbul.webp","assets/photos/pamukkale.webp"],
+    italya:["assets/photos/venedik.webp","assets/photos/roma.webp","assets/photos/amalfi.webp"],
+    japonya:["assets/photos/kyoto.webp","assets/photos/tokyo.webp","assets/photos/jeju.webp"],
+    abd:["assets/photos/new-york.webp","assets/photos/grand-canyon.webp","assets/photos/yosemite.webp"],
+    fransa:["assets/photos/paris.webp","assets/photos/barselona.webp","assets/wp/world-cuisine.webp"],
+    ispanya:["assets/photos/barselona.webp","assets/photos/paris.webp","assets/wp/mediterranean-coast.webp"],
+    biryabirlesik:["assets/photos/londra.webp","assets/photos/matterhorn.webp","assets/wp/world-cuisine.webp"],
+    isvicre:["assets/photos/matterhorn.webp","assets/photos/prag.webp","assets/wp/alpine-supercars.webp"],
+    yunanistan:["assets/photos/santorini.webp","assets/photos/venedik.webp","assets/wp/mediterranean-coast.webp"],
+    peru:["assets/photos/machu-picchu.webp","assets/photos/iguazu.webp","assets/wp/american-landmarks.webp"],
+    urdun:["assets/photos/petra.webp","assets/wp/petra-canyon.webp","assets/wp/moroccan-riad.webp"],
+    vietnam:["assets/photos/halong.webp","assets/photos/palawan.webp","assets/wp/asian-cuisine.webp"],
+    kanada:["assets/photos/banff.webp","assets/photos/moraine.webp","assets/photos/queenstown.webp"],
+    maldivler:["assets/photos/maldivler.webp","assets/photos/palawan.webp","assets/wp/tropical-lagoon.webp"],
+    fransizpolinezyasi:["assets/photos/bora-bora.webp","assets/photos/palawan.webp","assets/wp/tropical-lagoon.webp"],
+    singapur:["assets/photos/singapur.webp","assets/photos/bangkok.webp","assets/wp/asian-cuisine.webp"],
+    fas:["assets/photos/marakes.webp","assets/wp/moroccan-riad.webp","assets/photos/petra.webp"],
+    kuba:["assets/photos/havana.webp","assets/photos/rio.webp","assets/wp/american-landmarks.webp"],
+    tayland:["assets/photos/bangkok.webp","assets/photos/palawan.webp","assets/wp/bangkok-temple.webp"],
+    endonezya:["assets/photos/bali.webp","assets/photos/palawan.webp","assets/wp/tropical-lagoon.webp"],
+    misir:["assets/photos/kahire.webp","assets/wp/egypt-pyramids.webp","assets/photos/petra.webp"],
+    brezilya:["assets/photos/rio.webp","assets/photos/iguazu.webp","assets/wp/american-landmarks.webp"],
+    avustralya:["assets/photos/sidney.webp","assets/photos/queenstown.webp","assets/wp/african-safari.webp"],
+    guneykore:["assets/photos/seul.webp","assets/photos/jeju.webp","assets/wp/asian-cuisine.webp"],
+    cekya:["assets/photos/prag.webp","assets/photos/dubrovnik.webp","assets/wp/world-cuisine.webp"],
+    hirvatistan:["assets/photos/dubrovnik.webp","assets/photos/plitvice.webp","assets/wp/mediterranean-coast.webp"],
+    ekvador:["assets/photos/galapagos.webp","assets/photos/iguazu.webp","assets/wp/volcanic-islands.webp"],
+    izlanda:["assets/photos/reykjavik.webp","assets/photos/jokulsarlon.webp","assets/wp/nordic-aurora.webp"],
+    tanzanya:["assets/photos/serengeti.webp","assets/photos/zanzibar.webp","assets/wp/african-safari.webp"],
+    seyseller:["assets/photos/seyseller.webp","assets/photos/maldivler.webp","assets/wp/tropical-lagoon.webp"],
+    filipinler:["assets/photos/palawan.webp","assets/photos/bali.webp","assets/wp/asian-cuisine.webp"],
+    norvec:["assets/photos/geiranger.webp","assets/photos/jokulsarlon.webp","assets/wp/nordic-aurora.webp"],
+    meksika:["assets/photos/meksika.webp","assets/photos/grand-canyon.webp","assets/wp/world-cuisine.webp"],
+    zambiya:["assets/photos/victoria-falls.webp","assets/photos/serengeti.webp","assets/wp/african-safari.webp"],
+    guneyafrika:["assets/photos/cape-town.webp","assets/photos/serengeti.webp","assets/photos/victoria-falls.webp"],
+    bae:["assets/photos/dubai.webp","assets/wp/auto-industry.webp","assets/wp/tropical-lagoon.webp"],
+    hindistan:["assets/photos/tac-mahal.webp","assets/photos/palawan.webp","assets/wp/asian-cuisine.webp"],
+    yenizelanda:["assets/photos/queenstown.webp","assets/photos/geiranger.webp","assets/wp/nordic-aurora.webp"],
+    arjantin:["assets/photos/iguazu.webp","assets/photos/rio.webp","assets/wp/american-landmarks.webp"],
+    zimbabwe:["assets/photos/victoria-falls.webp","assets/photos/cape-town.webp","assets/wp/african-safari.webp"]
+  };
+  var file=(location.pathname.split('/').pop()||'').replace(/\.html$/i,'');
+  var slug=(file.match(/^(.*)-(history|politics|fun)$/i)||[])[1]||'';
+  var sources=visualMap[slug]||["assets/photos/paris.webp","assets/wp/world-cuisine.webp","assets/wp/american-landmarks.webp"];
+  var extra=["assets/wp/world-cuisine.webp","assets/wp/american-landmarks.webp","assets/wp/mediterranean-coast.webp","assets/wp/african-safari.webp"];
+  sources=sources.concat(extra).filter(function(v,i,a){return a.indexOf(v)===i;});
+  var main=document.querySelector('main.country-page');
+  if(!main)return;
+  var headingNodes=Array.prototype.slice.call(main.querySelectorAll('h2')).filter(function(h){
+    if(!h.closest('section'))return false;
+    if(h.closest('.country-search-panel,.country-subnav,.country-links,.country-facts,.encyclopedia-depth'))return false;
+    var text=(h.textContent||'').trim().toLowerCase();
+    if(/what would|research|keep reading|references|further reading/.test(text))return false;
+    return true;
+  }).slice(0,8);
+  headingNodes.forEach(function(h,index){
+    if(h.nextElementSibling&&h.nextElementSibling.classList&&h.nextElementSibling.classList.contains('country-gallery'))return;
+    var gallery=document.createElement('div');
+    gallery.className='country-gallery';
+    var grid=document.createElement('div');grid.className='country-gallery-grid';
+    var labels=index%3===0?["History and place","Local culture","Regional landscape"]:index%3===1?["Architecture and setting","Community life","Food and tradition"]:["Geography","Public life","Everyday culture"];
+    for(var n=0;n<3;n++){
+      var source=sources[(index+n)%sources.length];
+      var figure=document.createElement('figure');figure.className='country-gallery-card';
+      var link=document.createElement('a');link.className='country-gallery-image-link';link.href='./'+source;
+      var image=document.createElement('img');image.src='./'+source;image.alt=((main.querySelector('h1')||{textContent:slug}).textContent+' — '+h.textContent+' — '+labels[n]);image.loading='lazy';image.decoding='async';image.width=720;image.height=480;
+      link.appendChild(image);figure.appendChild(link);
+      var caption=document.createElement('figcaption');var title=document.createElement('span');title.textContent=labels[n];var note=document.createElement('a');note.href='./'+source;note.textContent='Local editorial photo';caption.appendChild(title);caption.appendChild(note);figure.appendChild(caption);grid.appendChild(figure);
+    }
+    gallery.appendChild(grid);h.insertAdjacentElement('afterend',gallery);
+  });
+})();
+</script></body>
 </html>
