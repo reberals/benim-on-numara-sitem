@@ -120,6 +120,10 @@
 
   function resetMap() {
     state.guess = null;
+    const markerOverlay = document.getElementById("guess-marker-overlay");
+    if (markerOverlay) markerOverlay.hidden = true;
+    const actualOverlay = document.getElementById("actual-marker-overlay");
+    if (actualOverlay) actualOverlay.hidden = true;
     if (guessMarker && guessMap) guessMap.removeLayer(guessMarker);
     if (actualMarker && guessMap) guessMap.removeLayer(actualMarker);
     if (resultLine && guessMap) guessMap.removeLayer(resultLine);
@@ -136,6 +140,21 @@
     $("submitGuess").disabled = true;
   }
 
+  function showGuessMarkerDom(point) {
+    let marker = document.getElementById("guess-marker-overlay");
+    if (!marker) {
+      marker = document.createElement("div");
+      marker.id = "guess-marker-overlay";
+      marker.className = "guess-marker-overlay";
+      marker.setAttribute("aria-hidden", "true");
+      const container = $("guessMap");
+      container.appendChild(marker);
+    }
+    marker.hidden = false;
+    marker.style.left = point.x + "px";
+    marker.style.top = point.y + "px";
+  }
+
   function initGuessMap() {
     const container = $("guessMap");
     if (!container || typeof window.L === "undefined") return;
@@ -145,42 +164,45 @@
       minZoom: 2,
       maxZoom: 18,
       zoomControl: true,
-      worldCopyJump: true
+      worldCopyJump: true,
+      preferCanvas: true,
+      zoomAnimation: true
     });
+    container.style.background =
+      "linear-gradient(135deg,#b8d3cf 0%,#b8d3cf 18%,#d7cfad 18%,#d7cfad 100%)";
+
     const satellite = window.L.tileLayer(
       "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
       {
         attribution: "Tiles © Esri",
         maxZoom: 18,
-        crossOrigin: true
+        crossOrigin: true,
+        tileSize: 256,
+        updateWhenIdle: false,
+        keepBuffer: 4
       }
     );
     satellite.addTo(guessMap);
 
-    const labels = window.L.tileLayer(
-      "https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png",
-      {
-        subdomains: "abcd",
-        attribution: "© CartoDB",
-        maxZoom: 20,
-        pane: "shadowPane"
-      }
-    );
-
+    let fallbackAdded = false;
     satellite.on("tileerror", function () {
-      if (!guessMap.hasLayer(labels) && guessMap.getZoom() > 5) {
-        window.L.tileLayer(
-          "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-          { attribution: "© OpenStreetMap", maxZoom: 19 }
-        ).addTo(guessMap);
-      }
+      if (fallbackAdded) return;
+      fallbackAdded = true;
+      window.L.tileLayer(
+        "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+        {
+          subdomains: "abc",
+          attribution: "© OpenStreetMap",
+          maxZoom: 19,
+          keepBuffer: 4
+        }
+      ).addTo(guessMap);
     });
-
-    labels.addTo(guessMap);
 
     guessMap.on("click", (event) => {
       if (state.answered) return;
       state.guess = { lat: event.latlng.lat, lng: event.latlng.lng };
+      showGuessMarkerDom(event.containerPoint);
       if (guessMarker) guessMap.removeLayer(guessMarker);
       guessMarker = window.L.marker(event.latlng, {
         icon: window.L.divIcon({
@@ -195,6 +217,40 @@
       $("guessCoords").textContent =
         Math.abs(event.latlng.lat).toFixed(1) + "° " + (event.latlng.lat >= 0 ? "K" : "G") +
         " · " + Math.abs(event.latlng.lng).toFixed(1) + "° " + (event.latlng.lng >= 0 ? "D" : "B");
+      $("submitGuess").disabled = false;
+    });
+
+    guessMap.on("moveend zoomend", function () {
+      if (state.guess) {
+        const guessOverlay = document.getElementById("guess-marker-overlay");
+        if (guessOverlay) {
+          const point = guessMap.latLngToContainerPoint([state.guess.lat, state.guess.lng]);
+          guessOverlay.style.left = point.x + "px";
+          guessOverlay.style.top = point.y + "px";
+        }
+      }
+      if (state.answered && state.target) {
+        const actualOverlay = document.getElementById("actual-marker-overlay");
+        if (actualOverlay) {
+          const point = guessMap.latLngToContainerPoint([state.target.lat, state.target.lng]);
+          actualOverlay.style.left = point.x + "px";
+          actualOverlay.style.top = point.y + "px";
+        }
+      }
+    });
+
+    container.addEventListener("pointerdown", function (event) {
+      if (state.answered || !guessMap) return;
+      const rect = container.getBoundingRect
+        ? container.getBoundingRect()
+        : container.getBoundingClientRect();
+      const point = window.L.point(event.clientX - rect.left, event.clientY - rect.top);
+      const latlng = guessMap.containerPointToLatLng(point);
+      state.guess = { lat: latlng.lat, lng: latlng.lng };
+      showGuessMarkerDom(point);
+      $("guessCoords").textContent =
+        Math.abs(latlng.lat).toFixed(1) + "° " + (latlng.lat >= 0 ? "K" : "G") +
+        " · " + Math.abs(latlng.lng).toFixed(1) + "° " + (latlng.lng >= 0 ? "D" : "B");
       $("submitGuess").disabled = false;
     });
   }
@@ -241,6 +297,18 @@
       }),
       zIndexOffset: 1100
     }).addTo(guessMap);
+    let overlay = document.getElementById("actual-marker-overlay");
+    if (!overlay) {
+      overlay = document.createElement("div");
+      overlay.id = "actual-marker-overlay";
+      overlay.className = "actual-marker-overlay";
+      overlay.setAttribute("aria-hidden", "true");
+      $("guessMap").appendChild(overlay);
+    }
+    const point = guessMap.latLngToContainerPoint([lat, lng]);
+    overlay.hidden = false;
+    overlay.style.left = point.x + "px";
+    overlay.style.top = point.y + "px";
   }
 
   $("clearGuess").addEventListener("click", () => {
