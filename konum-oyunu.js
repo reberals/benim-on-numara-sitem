@@ -28,6 +28,11 @@
     best: 0
   };
 
+  let guessMap = null;
+  let guessMarker = null;
+  let actualMarker = null;
+  let resultLine = null;
+
   try { state.best = Number(localStorage.getItem("wmbp-geo-guess-best") || 0); } catch (_) {}
   $("bestScore").textContent = state.best.toLocaleString("tr-TR");
 
@@ -75,23 +80,28 @@
   }
 
   function showPlace(place) {
-    const frame = $("sceneFrame");
+    const frame = $("streetFrame");
+    if (!frame) return;
     frame.innerHTML = "";
-    $("sceneType").textContent = place.img ? "DESTİNASYON FOTOĞRAFI" : "UYDU GÖRÜNÜMÜ";
-    $("sceneCaption").textContent = place.img
-      ? "Fotoğrafı incele ve dünyada tahmin ettiğin noktayı haritaya işaretle."
-      : "Haritadaki arazi, kıyı ve yol şekillerinden konumu tahmin etmeye çalış.";
+    $("sceneType").textContent = "STREET VIEW";
+    $("sceneCaption").textContent = "Sokak işaretleri, dil, trafik yönü, arazi ve mimari ipuçlarını kullan.";
 
-    if (place.img) {
-      const img = document.createElement("img");
-      img.src = place.img;
-      img.alt = "Gizli konum fotoğrafı";
-      img.loading = "lazy";
-      img.onerror = () => addSatellite(place, frame);
-      frame.appendChild(img);
-    } else {
-      addSatellite(place, frame);
-    }
+    const iframe = document.createElement("iframe");
+    iframe.title = "Gizli konumun Street View görünümü";
+    iframe.loading = "eager";
+    iframe.allow = "fullscreen";
+    iframe.referrerPolicy = "strict-origin-when-cross-origin";
+    iframe.src =
+      "https://maps.google.com/maps?" +
+      "q=&layer=c&cbll=" + encodeURIComponent(place.lat + "," + place.lng) +
+      "&cbp=12,20,0,0,0&output=svembed";
+    frame.appendChild(iframe);
+
+    const external =
+      "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=" +
+      encodeURIComponent(place.lat + "," + place.lng);
+    $("streetViewLink").href = external;
+    $("streetViewLink").textContent = "Tam ekranda aç ↗";
   }
 
   function addSatellite(place, frame) {
@@ -110,12 +120,56 @@
 
   function resetMap() {
     state.guess = null;
-    $("guessMarker").setAttribute("hidden", "");
-    $("actualMarker").setAttribute("hidden", "");
-    $("resultLine").setAttribute("hidden", "");
-    $("guessMap").classList.remove("is-locked");
+    if (guessMarker && guessMap) guessMap.removeLayer(guessMarker);
+    if (actualMarker && guessMap) guessMap.removeLayer(actualMarker);
+    if (resultLine && guessMap) guessMap.removeLayer(resultLine);
+    guessMarker = null;
+    actualMarker = null;
+    resultLine = null;
+    if (guessMap) {
+      guessMap.setView([20, 0], 2);
+      if (guessMap.dragging) guessMap.dragging.enable();
+      if (guessMap.scrollWheelZoom) guessMap.scrollWheelZoom.enable();
+      guessMap.getContainer().classList.remove("is-locked");
+    }
     $("guessCoords").textContent = "Henüz harita seçilmedi";
     $("submitGuess").disabled = true;
+  }
+
+  function initGuessMap() {
+    const container = $("guessMap");
+    if (!container || typeof window.L === "undefined") return;
+    guessMap = window.L.map(container, {
+      center: [20, 0],
+      zoom: 2,
+      minZoom: 2,
+      maxZoom: 18,
+      worldCopyJump: true
+    });
+    window.L.tileLayer(
+      "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+      {
+        attribution: "Tiles © Esri",
+        maxZoom: 18
+      }
+    ).addTo(guessMap);
+    guessMap.on("click", (event) => {
+      if (state.answered) return;
+      state.guess = { lat: event.latlng.lat, lng: event.latlng.lng };
+      if (guessMarker) guessMap.removeLayer(guessMarker);
+      guessMarker = window.L.circleMarker(event.latlng, {
+        radius: 9,
+        color: "#ffffff",
+        weight: 3,
+        fillColor: "#b5532f",
+        fillOpacity: 1,
+        className: "guess-marker"
+      }).addTo(guessMap);
+      $("guessCoords").textContent =
+        Math.abs(event.latlng.lat).toFixed(1) + "° " + (event.latlng.lat >= 0 ? "K" : "G") +
+        " · " + Math.abs(event.latlng.lng).toFixed(1) + "° " + (event.latlng.lng >= 0 ? "D" : "B");
+      $("submitGuess").disabled = false;
+    });
   }
 
   function nextRound() {
@@ -149,27 +203,17 @@
     document.querySelector(".timer-stat").classList.toggle("low", state.time <= 10);
   }
 
-  function setMarker(id, lat, lng) {
-    const point = toMapPoint(lat, lng);
-    const marker = $(id);
-    marker.removeAttribute("hidden");
-    marker.setAttribute("transform", "translate(" + point.x + " " + point.y + ")");
+  function setActualMarker(lat, lng) {
+    if (!guessMap || typeof window.L === "undefined") return;
+    actualMarker = window.L.circleMarker([lat, lng], {
+      radius: 10,
+      color: "#ffffff",
+      weight: 3,
+      fillColor: "#2a5a54",
+      fillOpacity: 1,
+      className: "actual-marker"
+    }).addTo(guessMap);
   }
-
-  $("guessMapSvg").addEventListener("pointerdown", (event) => {
-    if (state.answered) return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    const px = Math.max(0, Math.min(rect.width, event.clientX - rect.left));
-    const py = Math.max(0, Math.min(rect.height, event.clientY - rect.top));
-    const lng = px / rect.width * 360 - 180;
-    const lat = 90 - py / rect.height * 180;
-    state.guess = { lat, lng };
-    setMarker("guessMarker", lat, lng);
-    $("guessCoords").textContent =
-      Math.abs(lat).toFixed(1) + "° " + (lat >= 0 ? "K" : "G") + " · " +
-      Math.abs(lng).toFixed(1) + "° " + (lng >= 0 ? "D" : "B");
-    $("submitGuess").disabled = false;
-  });
 
   $("clearGuess").addEventListener("click", () => {
     if (!state.answered) resetMap();
@@ -218,16 +262,17 @@
       state.score += points;
       state.roundScores.push(points);
 
-      setMarker("actualMarker", state.target.lat, state.target.lng);
-      const guessPoint = toMapPoint(state.guess.lat, state.guess.lng);
-      const actualPoint = toMapPoint(state.target.lat, state.target.lng);
-      const line = $("resultLine");
-      line.removeAttribute("hidden");
-      line.setAttribute("x1", guessPoint.x);
-      line.setAttribute("y1", guessPoint.y);
-      line.setAttribute("x2", actualPoint.x);
-      line.setAttribute("y2", actualPoint.y);
-      $("guessMap").classList.add("is-locked");
+      setActualMarker(state.target.lat, state.target.lng);
+      if (guessMap && typeof window.L !== "undefined") {
+        resultLine = window.L.polyline(
+          [[state.guess.lat, state.guess.lng], [state.target.lat, state.target.lng]],
+          { color: "#1f2b2d", weight: 3, dashArray: "8 7", opacity: 0.9 }
+        ).addTo(guessMap);
+        guessMap.fitBounds(resultLine.getBounds(), { padding: [25, 25], maxZoom: 6 });
+        if (guessMap.dragging) guessMap.dragging.disable();
+        if (guessMap.scrollWheelZoom) guessMap.scrollWheelZoom.disable();
+        guessMap.getContainer().classList.add("is-locked");
+      }
 
       const country = (COUNTRIES[state.target.iso] || ["", state.target.iso, ""])[0];
       $("resultTitle").textContent = distance < 50 ? "Çok yakın! 🎯" :
@@ -268,6 +313,7 @@
     state.round = 0;
     state.score = 0;
     state.roundScores = [];
+    if (!guessMap) initGuessMap();
     $("endPanel").hidden = true;
     $("setupPanel").hidden = true;
     $("gamePanel").hidden = false;

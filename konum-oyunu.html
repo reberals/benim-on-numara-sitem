@@ -11,6 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/vendor/leaflet.css">
   <link rel="stylesheet" href="./konum-oyunu.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Dünyada neredeyim?","description":"Explore satellite views and destination photos, then identify the city and country in this world geography game.","dateModified":"2026-12-14","publisher":{"@type":"Organization","name":"World's Most Beautiful Places","url":"https://riberseyahaticin.com/"}}</script>
 </head>
@@ -54,55 +55,28 @@
 
     <section class="game-board" id="gamePanel" hidden aria-live="polite">
       <div class="score-strip">
-        <div class="score-stat"><small>TUR</small><strong id="roundValue">1 / 10</strong></div>
+        <div class="score-stat"><small>TUR</small><strong id="roundValue">1 / 5</strong></div>
         <div class="score-stat"><small>PUAN</small><strong id="scoreValue">0</strong></div>
         <div class="score-stat"><small>DOĞRU SERİ</small><strong id="streakValue">0 🔥</strong></div>
         <div class="score-stat timer-stat"><small>KALAN SÜRE</small><strong id="timerValue">45</strong><div class="timer-track"><span id="timerBar"></span></div></div>
       </div>
 
       <div class="play-layout">
-        <section class="scene-card">
-          <div class="scene-topline"><span><i class="live-dot"></i> GİZLİ KONUM</span><span id="sceneType">UYDU GÖRÜNÜMÜ</span></div>
-          <div class="scene-frame" id="sceneFrame">
-            <div class="scene-loading"><span class="loading-mark">⌖</span><span>Konum hazırlanıyor…</span></div>
+        <section class="scene-card street-card">
+          <div class="scene-topline"><span><i class="live-dot"></i> GİZLİ KONUM</span><span id="sceneType">STREET VIEW</span></div>
+          <div class="street-frame" id="streetFrame">
+            <div class="scene-loading"><span class="loading-mark">⌖</span><span>Panorama hazırlanıyor…</span></div>
           </div>
-          <div class="scene-footer">
-            <p id="sceneCaption">Haritayı incele. Sokaklar, kıyı çizgileri ve arazi şekilleri sana ipucu verebilir.</p>
-            <a id="streetViewLink" href="#" target="_blank" rel="noopener">Street View'i aç ↗</a>
-          </div>
+          <div class="scene-footer"><p id="sceneCaption">Etrafına bak, dolaş ve sokak işaretlerini kullan.</p><a id="streetViewLink" href="#" target="_blank" rel="noopener">Tam ekranda aç ↗</a></div>
         </section>
 
-        <aside class="answer-card">
+        <aside class="answer-card satellite-card">
           <div class="answer-heading"><span class="answer-icon">🧭</span><div><p class="section-kicker">SIRADAKİ KEŞİF</p><h2>Tahminini yap</h2></div></div>
-          <p class="answer-intro">Haritada tahmin ettiğin noktayı tıkla. Konumdan ne kadar uzak olduğunu mesafeyle hesaplayacağız.</p>
+          <p class="answer-intro">Sokak görünümündeki ipuçlarına göre uydu haritasına işaret koy. Sonra tahmini gönder.</p>
           <form id="guessForm">
             <div class="guess-map-heading"><span id="guessCoords">Henüz harita seçilmedi</span><button type="button" class="map-reset" id="clearGuess">Temizle</button></div>
-            <div class="guess-map" id="guessMap" aria-label="Dünya tahmin haritası">
-              <svg id="guessMapSvg" viewBox="0 0 1000 500" role="img" aria-label="Dünya haritası">
-                <rect width="1000" height="500" fill="#b9d3d1"></rect>
-                <g class="map-grid">
-                  <path d="M0 125H1000M0 250H1000M0 375H1000M250 0V500M500 0V500M750 0V500"></path>
-                </g>
-                <g class="map-land">
-                  <path d="M70 95L145 48 235 63 255 112 218 153 175 142 150 185 105 160Z"></path>
-                  <path d="M210 168L268 188 292 245 268 335 220 377 198 315 205 255Z"></path>
-                  <path d="M430 105L485 72 565 82 605 120 590 155 535 145 510 180 458 168Z"></path>
-                  <path d="M485 175L545 178 585 225 568 302 530 355 492 300 470 238Z"></path>
-                  <path d="M595 88L690 55 812 73 900 112 875 166 805 150 745 180 675 155 625 130Z"></path>
-                  <path d="M790 310L840 296 890 325 878 370 840 386 798 360Z"></path>
-                  <path d="M540 42L585 28 650 38 630 65 575 68Z"></path>
-                </g>
-                <g id="guessMarker" hidden>
-                  <circle r="9" cx="0" cy="0" fill="#b5532f" stroke="#fff" stroke-width="4"></circle>
-                  <circle r="3" cx="0" cy="0" fill="#fff"></circle>
-                </g>
-                <g id="actualMarker" hidden>
-                  <circle r="10" cx="0" cy="0" fill="#2a5a54" stroke="#fff" stroke-width="4"></circle>
-                </g>
-                <line id="resultLine" hidden x1="0" y1="0" x2="0" y2="0" stroke="#1f2b2d" stroke-width="3" stroke-dasharray="8 7"></line>
-              </svg>
-            </div>
-            <button class="primary-btn submit-btn" id="submitGuess" type="submit" disabled>Tahmini gönder <span aria-hidden="true">→</span></button>
+            <div class="guess-map satellite-map" id="guessMap" aria-label="Uydu tahmin haritası"></div>
+            <button class="primary-btn submit-btn" id="submitGuess" type="submit" disabled>Evet, Tahminimi Gönder <span aria-hidden="true">→</span></button>
           </form>
           <div class="answer-actions">
             <button type="button" class="subtle-btn" id="hintBtn">💡 İpucu al <span id="hintCount">0/3</span></button>
@@ -131,7 +105,7 @@
     <section class="howto">
       <div><p class="section-kicker">NASIL OYNANIR?</p><h2>Detayları fark et.<br><em>Dünyayı çöz.</em></h2></div>
       <div class="howto-steps">
-        <article><span>01</span><div><h3>Konumu incele</h3><p>Uydu görüntüsünden kıyıları, yolları ve coğrafi şekilleri oku. Bazı turlarda sitedeki destinasyon fotoğrafları çıkar.</p></div></article>
+        <article><span>01</span><div><h3>Konumu incele</h3><p>Sokaklarda dolaşarak tabelaları, trafik yönünü, dili, mimariyi ve doğal çevreyi oku.</p></div></article>
         <article><span>02</span><div><h3>Haritaya işaret koy</h3><p>Gördüğün konumu dünya haritasında işaretle. Beş turda da tahmin yapacaksın.</p></div></article>
         <article><span>03</span><div><h3>Gerçek mesafeyle puan kazan</h3><p>Her tahmin gerçek konuma olan mesafeye göre puanlanır. Toplam puanın sonunda görünür.</p></div></article>
       </div>
@@ -143,6 +117,7 @@
     </footer>
   </main>
 
+  <script src="./assets/vendor/leaflet.js"></script>
   <script src="./konum-verileri.js"></script>
   <script src="./konum-oyunu.js"></script>
 </body>
