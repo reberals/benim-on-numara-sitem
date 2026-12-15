@@ -1,555 +1,984 @@
+
 (function () {
   "use strict";
 
-  const RAW = window.GEO_GAME_LOCATIONS || [];
-  const COUNTRIES = window.GEO_GAME_COUNTRIES || {};
-  const $ = (id) => document.getElementById(id);
-
-  const places = RAW.map((row) => ({
-    name: row[0],
-    iso: row[1],
-    lat: Number(row[2]),
-    lng: Number(row[3]),
-    capital: row[4] === 1,
-    kind: row[5],
-    img: row[6] || ""
-  })).filter((p) => p.name && Number.isFinite(p.lat) && Number.isFinite(p.lng));
-
-  const STREET_VIEW_PLACES = [
-    ["Istanbul","TR",41.0082,28.9784,1,"c"],
-    ["London","GB",51.5072,-0.1276,1,"c"],
-    ["Paris","FR",48.8566,2.3522,1,"c"],
-    ["Rome","IT",41.9028,12.4964,1,"c"],
-    ["Madrid","ES",40.4168,-3.7038,1,"c"],
-    ["Barcelona","ES",41.3851,2.1734,1,"c"],
-    ["Lisbon","PT",38.7223,-9.1393,1,"c"],
-    ["Amsterdam","NL",52.3676,4.9041,1,"c"],
-    ["Brussels","BE",50.8503,4.3517,1,"c"],
-    ["Berlin","DE",52.52,13.405,1,"c"],
-    ["Munich","DE",48.1351,11.582,1,"c"],
-    ["Vienna","AT",48.2082,16.3738,1,"c"],
-    ["Zurich","CH",47.3769,8.5417,1,"c"],
-    ["Prague","CZ",50.0755,14.4378,1,"c"],
-    ["Warsaw","PL",52.2297,21.0122,1,"c"],
-    ["Budapest","HU",47.4979,19.0402,1,"c"],
-    ["Athens","GR",37.9838,23.7275,1,"c"],
-    ["Helsinki","FI",60.1699,24.9384,1,"c"],
-    ["Stockholm","SE",59.3293,18.0686,1,"c"],
-    ["Copenhagen","DK",55.6761,12.5683,1,"c"],
-    ["Oslo","NO",59.9139,10.7522,1,"c"],
-    ["Reykjavik","IS",64.1466,-21.9426,1,"c"],
-    ["Dublin","IE",53.3498,-6.2603,1,"c"],
-    ["Edinburgh","GB",55.9533,-3.1883,0,"c"],
-    ["Venice","IT",45.4408,12.3155,0,"c"],
-    ["Dubrovnik","HR",42.6507,18.0944,0,"c"],
-    ["Santorini","GR",36.3932,25.4615,0,"c"],
-    ["Milan","IT",45.4642,9.1900,1,"c"],
-    ["Naples","IT",40.8518,14.2681,1,"c"],
-    ["Florence","IT",43.7696,11.2558,0,"c"],
-    ["Tokyo","JP",35.6762,139.6503,1,"c"],
-    ["Kyoto","JP",35.0116,135.7681,0,"c"],
-    ["Osaka","JP",34.6937,135.5023,1,"c"],
-    ["Seoul","KR",37.5665,126.978,1,"c"],
-    ["Busan","KR",35.1796,129.0756,1,"c"],
-    ["Beijing","CN",39.9042,116.4074,1,"c"],
-    ["Shanghai","CN",31.2304,121.4737,1,"c"],
-    ["Hong Kong","HK",22.3193,114.1694,1,"c"],
-    ["Taipei","TW",25.033,121.5654,1,"c"],
-    ["Bangkok","TH",13.7563,100.5018,1,"c"],
-    ["Singapore","SG",1.3521,103.8198,1,"c"],
-    ["Kuala Lumpur","MY",3.139,101.6869,1,"c"],
-    ["Jakarta","ID",-6.2088,106.8456,1,"c"],
-    ["Manila","PH",14.5995,120.9842,1,"c"],
-    ["Ho Chi Minh City","VN",10.8231,106.6297,1,"c"],
-    ["Hanoi","VN",21.0278,105.8342,1,"c"],
-    ["Mumbai","IN",19.076,72.8777,1,"c"],
-    ["New Delhi","IN",28.6139,77.209,1,"c"],
-    ["Bangalore","IN",12.9716,77.5946,1,"c"],
-    ["Dubai","AE",25.2048,55.2708,1,"c"],
-    ["Abu Dhabi","AE",24.4539,54.3773,1,"c"],
-    ["Doha","QA",25.2854,51.531,1,"c"],
-    ["Tel Aviv","IL",32.0853,34.7818,1,"c"],
-    ["Jerusalem","IL",31.7683,35.2137,1,"c"],
-    ["Amman","JO",31.9539,35.9106,1,"c"],
-    ["Cairo","EG",30.0444,31.2357,1,"c"],
-    ["Rabat","MA",34.0209,-6.8416,1,"c"],
-    ["Casablanca","MA",33.5731,-7.5898,1,"c"],
-    ["Marrakech","MA",31.6295,-7.9811,0,"c"],
-    ["Cape Town","ZA",-33.9249,18.4241,1,"c"],
-    ["Johannesburg","ZA",-26.2041,28.0473,1,"c"],
-    ["Nairobi","KE",-1.2921,36.8219,1,"c"],
-    ["Accra","GH",5.6037,-0.187,1,"c"],
-    ["New York","US",40.7128,-74.006,1,"c"],
-    ["Los Angeles","US",34.0522,-118.2437,1,"c"],
-    ["San Francisco","US",37.7749,-122.4194,1,"c"],
-    ["Chicago","US",41.8781,-87.6298,1,"c"],
-    ["Miami","US",25.7617,-80.1918,1,"c"],
-    ["Seattle","US",47.6062,-122.3321,1,"c"],
-    ["Boston","US",42.3601,-71.0589,1,"c"],
-    ["Washington DC","US",38.9072,-77.0369,1,"c"],
-    ["Las Vegas","US",36.1699,-115.1398,1,"c"],
-    ["Toronto","CA",43.6532,-79.3832,1,"c"],
-    ["Vancouver","CA",49.2827,-123.1207,1,"c"],
-    ["Montreal","CA",45.5019,-73.5674,1,"c"],
-    ["Mexico City","MX",19.4326,-99.1332,1,"c"],
-    ["Havana","CU",23.1136,-82.3666,1,"c"],
-    ["Miami Beach","US",25.7907,-80.1300,0,"c"],
-    ["Guatemala City","GT",14.6349,-90.5069,1,"c"],
-    ["San Salvador","SV",13.6929,-89.2182,1,"c"],
-    ["Panama City","PA",8.9824,-79.5199,1,"c"],
-    ["Bogota","CO",4.711,-74.0721,1,"c"],
-    ["Medellin","CO",6.2476,-75.5658,1,"c"],
-    ["Quito","EC",-0.1807,-78.4678,1,"c"],
-    ["Lima","PE",-12.0464,-77.0428,1,"c"],
-    ["Cusco","PE",-13.5319,-71.9675,1,"c"],
-    ["Santiago","CL",-33.4489,-70.6693,1,"c"],
-    ["Buenos Aires","AR",-34.6037,-58.3816,1,"c"],
-    ["Montevideo","UY",-34.9011,-56.1645,1,"c"],
-    ["Sao Paulo","BR",-23.5505,-46.6333,1,"c"],
-    ["Rio de Janeiro","BR",-22.9068,-43.1729,1,"c"],
-    ["Brasilia","BR",-15.7975,-47.8919,1,"c"],
-    ["Sydney","AU",-33.8688,151.2093,1,"c"],
-    ["Melbourne","AU",-37.8136,144.9631,1,"c"],
-    ["Brisbane","AU",-27.4698,153.0251,1,"c"],
-    ["Auckland","NZ",-36.8485,174.7633,1,"c"],
-    ["Honolulu","US",21.3099,-157.8581,1,"c"],
-    ["Anchorage","US",61.2181,-149.9003,1,"c"]
-  ].map(row => ({
-    name: row[0], iso: row[1], lat: row[2], lng: row[3],
-    capital: row[4] === 1, kind: row[5], img: ""
-  }));
-
-  const state = {
-    round: 0,
-    limit: 5,
-    score: 0,
-    roundScores: [],
-    target: null,
-    guess: null,
-    answered: false,
-    time: 45,
-    timer: null,
-    best: 0
-  };
-
-  let guessMap = null;
-  let guessMarker = null;
-  let actualMarker = null;
-  let resultLine = null;
-
-  try { state.best = Number(localStorage.getItem("wmbp-geo-guess-best") || 0); } catch (_) {}
-  $("bestScore").textContent = state.best.toLocaleString("tr-TR");
-
-  function haversine(lat1, lng1, lat2, lng2) {
-    const rad = Math.PI / 180;
-    const dLat = (lat2 - lat1) * rad;
-    const dLng = (lng2 - lng1) * rad;
-    const a = Math.sin(dLat / 2) ** 2 +
-      Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLng / 2) ** 2;
-    return 6371 * 2 * Math.asin(Math.min(1, Math.sqrt(a)));
-  }
-
-  function toMapPoint(lat, lng) {
-    return {
-      x: (lng + 180) / 360 * 1000,
-      y: (90 - lat) / 180 * 500
-    };
-  }
-
-  function roundPool(roundNumber) {
-    const pool = STREET_VIEW_PLACES;
-    if (roundNumber === 1) return pool.filter((p) => p.capital).slice(0, 35);
-    if (roundNumber === 2) return pool.filter((p) => p.capital).slice(35, 70);
-    if (roundNumber === 3) return pool.filter((p) => p.capital).slice(0, 75);
-    if (roundNumber === 4) return pool.filter((p) => !p.capital);
-    return pool;
-  }
-
-  function choosePlace() {
-    let pool = roundPool(state.round);
-    if (!pool.length) pool = places;
-    if (pool.length > 1) pool = pool.filter((p) => p !== state.target);
-    return pool[Math.floor(Math.random() * pool.length)];
-  }
-
-  function startClock() {
-    clearInterval(state.timer);
-    state.time = 45;
-    drawStats();
-    state.timer = setInterval(() => {
-      if (state.answered) return;
-      state.time = Math.max(0, state.time - 1);
-      drawStats();
-      if (state.time === 0) finishRound();
-    }, 1000);
-  }
-
-  function showPlace(place) {
-    const frame = $("streetFrame");
-    if (!frame) return;
-    frame.innerHTML = "";
-    $("sceneType").textContent = "STREET VIEW";
-    $("sceneCaption").textContent = "Use signs, road direction, language, architecture and landscape clues.";
-
-    const iframe = document.createElement("iframe");
-    iframe.title = "Hidden location Street View panorama";
-    iframe.loading = "eager";
-    iframe.allow = "fullscreen";
-    iframe.referrerPolicy = "strict-origin-when-cross-origin";
-    iframe.src =
-      "https://www.google.com/maps/embed?pb=" +
-      "!1m14!1m12!1m3!1d5000!2d" + encodeURIComponent(place.lng) +
-      "!3d" + encodeURIComponent(place.lat) +
-      "!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1" +
-      "!6m12!1e1!2m2!1e2!2e4!3m3!1e3!1e4!2e5";
-    frame.appendChild(iframe);
-
-    const external =
-      "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=" +
-      encodeURIComponent(place.lat + "," + place.lng);
-    $("streetViewLink").href = external;
-    $("streetViewLink").textContent = "Open full screen ↗";
-  }
-
-  function addSatellite(place, frame) {
-    const iframe = document.createElement("iframe");
-    iframe.title = "Gizli konumun uydu görünümü";
-    iframe.loading = "lazy";
-    iframe.referrerPolicy = "strict-origin-when-cross-origin";
-    iframe.allowFullscreen = true;
-    iframe.src =
-      "https://maps.google.com/maps?q=" + encodeURIComponent(place.lat + "," + place.lng) +
-      "&ll=" + encodeURIComponent(place.lat + "," + place.lng) +
-      "&z=11&t=k&output=embed";
-    frame.innerHTML = "";
-    frame.appendChild(iframe);
-  }
-
-  function resetMap() {
-    state.guess = null;
-    const markerOverlay = document.getElementById("guess-marker-overlay");
-    if (markerOverlay) markerOverlay.hidden = true;
-    const actualOverlay = document.getElementById("actual-marker-overlay");
-    if (actualOverlay) actualOverlay.hidden = true;
-    if (guessMarker && guessMap) guessMap.removeLayer(guessMarker);
-    if (actualMarker && guessMap) guessMap.removeLayer(actualMarker);
-    if (resultLine && guessMap) guessMap.removeLayer(resultLine);
-    guessMarker = null;
-    actualMarker = null;
-    resultLine = null;
-    if (guessMap) {
-      guessMap.setView([20, 0], 2);
-      if (guessMap.dragging) guessMap.dragging.enable();
-      if (guessMap.scrollWheelZoom) guessMap.scrollWheelZoom.enable();
-      guessMap.getContainer().classList.remove("is-locked");
-    }
-    $("guessCoords").textContent = "No location selected";
-    $("submitGuess").disabled = true;
-  }
-
-  function showGuessMarkerDom(point) {
-    let marker = document.getElementById("guess-marker-overlay");
-    if (!marker) {
-      marker = document.createElement("div");
-      marker.id = "guess-marker-overlay";
-      marker.className = "guess-marker-overlay";
-      marker.setAttribute("aria-hidden", "true");
-      const container = $("guessMap");
-      container.appendChild(marker);
-    }
-    marker.hidden = false;
-    marker.style.left = point.x + "px";
-    marker.style.top = point.y + "px";
-  }
-
-  function initGuessMap() {
-    const container = $("guessMap");
-    if (!container || typeof window.L === "undefined") return;
-    guessMap = window.L.map(container, {
-      center: [20, 0],
-      zoom: 2,
-      minZoom: 2,
-      maxZoom: 18,
-      zoomControl: true,
-      worldCopyJump: true,
-      preferCanvas: true,
-      zoomAnimation: true
+  function loadScript(src, test) {
+    if (test()) return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = src;
+      script.async = true;
+      script.onload = resolve;
+      script.onerror = () => reject(new Error("Harici kütüphane yüklenemedi: " + src));
+      document.head.appendChild(script);
     });
-    container.style.background =
-      "linear-gradient(135deg,#b8d3cf 0%,#b8d3cf 18%,#d7cfad 18%,#d7cfad 100%)";
+  }
 
-    const satellite = window.L.tileLayer(
-      "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-      {
-        attribution: "Tiles © Esri",
-        maxZoom: 18,
-        crossOrigin: true,
-        tileSize: 256,
-        updateWhenIdle: false,
-        keepBuffer: 4
+  function showBootError(error) {
+    const loading = document.getElementById("stage-loading");
+    const message = document.getElementById("loading-text");
+    if (loading) loading.hidden = false;
+    if (message) message.textContent = "Oyun başlatılamadı. Harita kütüphanesi yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile.";
+    const map = document.getElementById("guess-map");
+    if (map) map.textContent = "Harita yüklenemedi. Lütfen bağlantını kontrol edip sayfayı yenile.";
+    console.error(error);
+  }
+
+  async function boot() {
+    try {
+      await loadScript("https://unpkg.com/leaflet@1.9.4/dist/leaflet.js", () => !!window.L);
+      try {
+        await loadScript("https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js", () => !!window.pannellum);
+      } catch (error) {
+        console.warn("Pannellum yüklenemedi; Street View yedeği kullanılacak.", error);
       }
-    );
-    satellite.addTo(guessMap);
+      initGame();
+    } catch (error) {
+      showBootError(error);
+    }
+  }
 
-    let fallbackAdded = false;
-    satellite.on("tileerror", function () {
-      if (fallbackAdded) return;
-      fallbackAdded = true;
-      window.L.tileLayer(
-        "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-        {
-          subdomains: "abc",
-          attribution: "© OpenStreetMap",
-          maxZoom: 19,
-          keepBuffer: 4
+  function initGame() {
+        const TOTAL_ROUNDS = 5;
+        const ROUND_SECONDS = 60;
+        const BEST_KEY = "riber_live_street_best_v3";
+
+        function readBestScore() {
+          try {
+            const value = Number(window.localStorage.getItem(BEST_KEY) || 0);
+            return Number.isFinite(value) && value >= 0 ? value : 0;
+          } catch (_) {
+            return 0;
+          }
         }
-      ).addTo(guessMap);
-    });
 
-    guessMap.on("click", (event) => {
-      if (state.answered) return;
-      state.guess = { lat: event.latlng.lat, lng: event.latlng.lng };
-      showGuessMarkerDom(event.containerPoint);
-      if (guessMarker) guessMap.removeLayer(guessMarker);
-      guessMarker = window.L.marker(event.latlng, {
-        icon: window.L.divIcon({
-          className: "guess-marker-div",
-          html: '<span class="guess-marker-dot"></span>',
-          iconSize: [28, 28],
-          iconAnchor: [14, 14]
-        }),
-        keyboard: true,
-        zIndexOffset: 1000
-      }).addTo(guessMap);
-      $("guessCoords").textContent =
-          Math.abs(event.latlng.lat).toFixed(1) + "° " + (event.latlng.lat >= 0 ? "N" : "S") +
-          " · " + Math.abs(event.latlng.lng).toFixed(1) + "° " + (event.latlng.lng >= 0 ? "E" : "W");
-      $("submitGuess").disabled = false;
-    });
-
-    guessMap.on("moveend zoomend", function () {
-      if (state.guess) {
-        const guessOverlay = document.getElementById("guess-marker-overlay");
-        if (guessOverlay) {
-          const point = guessMap.latLngToContainerPoint([state.guess.lat, state.guess.lng]);
-          guessOverlay.style.left = point.x + "px";
-          guessOverlay.style.top = point.y + "px";
+        function saveBestScore(value) {
+          try { window.localStorage.setItem(BEST_KEY, String(value)); } catch (_) {}
         }
-      }
-      if (state.answered && state.target) {
-        const actualOverlay = document.getElementById("actual-marker-overlay");
-        if (actualOverlay) {
-          const point = guessMap.latLngToContainerPoint([state.target.lat, state.target.lng]);
-          actualOverlay.style.left = point.x + "px";
-          actualOverlay.style.top = point.y + "px";
+
+        // API anahtarsız çalışan açık sokak küresel panorama ağı (Panoramax / Mapillary açık uç noktaları + doğrulanmış 360° düğümler)
+        const STREET_SEEDS = [
+          {
+            name: "İstanbul — Tarihî Yarımada, Türkiye",
+            region: "Doğu Akdeniz — Türkçe tabelalar, tramvay hatları ve tarihî cepheler",
+            lat: 41.0082,
+            lng: 28.9784,
+            panoramaxBbox: "28.9740,41.0050,28.9830,41.0120",
+            fallbackNodes: []
+          },
+          {
+            name: "Londra — Westminster, Birleşik Krallık",
+            region: "Batı Avrupa — İngilizce tabelalar, kırmızı otobüsler ve sol trafik",
+            lat: 51.5074,
+            lng: -0.1278,
+            panoramaxBbox: "-0.1320,51.5040,-0.1230,51.5110",
+            fallbackNodes: []
+          },
+          {
+            name: "Paris — Saint-Germain, Fransa",
+            region: "Batı Avrupa — Fransızca tabelalar, taş binalar ve geniş bulvarlar",
+            lat: 48.853,
+            lng: 2.333,
+            panoramaxBbox: "2.3290,48.8510,2.3370,48.8550",
+            fallbackNodes: []
+          },
+          {
+            name: "Lyon — Presqu'île, Fransa",
+            region: "Batı Avrupa — Fransızca dükkân tabelaları, taş apartmanlar ve nehir kıyısı",
+            lat: 45.764,
+            lng: 4.8357,
+            panoramaxBbox: "4.8320,45.7610,4.8390,45.7660",
+            fallbackNodes: []
+          },
+          {
+            name: "Barselona — Eixample, İspanya",
+            region: "Güney Avrupa — Katalanca ve İspanyolca tabelalar, geniş caddeler",
+            lat: 41.3851,
+            lng: 2.1734,
+            panoramaxBbox: "2.1690,41.3820,2.1780,41.3890",
+            fallbackNodes: []
+          },
+          {
+            name: "Roma — Tarihî Merkez, İtalya",
+            region: "Güney Avrupa — İtalyanca tabelalar, meydanlar ve tarihî taş yapılar",
+            lat: 41.9028,
+            lng: 12.4964,
+            panoramaxBbox: "12.4920,41.9000,12.5010,41.9060",
+            fallbackNodes: []
+          },
+          {
+            name: "Amsterdam — Kanal Bölgesi, Hollanda",
+            region: "Kuzeybatı Avrupa — Kanallar, bisiklet yolları ve dar cepheli evler",
+            lat: 52.3676,
+            lng: 4.9041,
+            panoramaxBbox: "4.9000,52.3650,4.9090,52.3710",
+            fallbackNodes: []
+          },
+          {
+            name: "Lizbon — Baixa, Portekiz",
+            region: "Güneybatı Avrupa — Portekizce tabelalar, yokuşlar ve sarı tramvaylar",
+            lat: 38.7223,
+            lng: -9.1393,
+            panoramaxBbox: "-9.1430,38.7200,-9.1350,38.7250",
+            fallbackNodes: []
+          },
+          {
+            name: "New York — Manhattan, ABD",
+            region: "Kuzey Amerika — İngilizce tabelalar, gökdelenler ve sarı taksiler",
+            lat: 40.7128,
+            lng: -74.006,
+            panoramaxBbox: "-74.0100,40.7100,-74.0020,40.7160",
+            fallbackNodes: []
+          },
+          {
+            name: "Tokyo — Shibuya, Japonya",
+            region: "Doğu Asya — Japonca tabelalar, yoğun kavşaklar ve sol trafik",
+            lat: 35.6762,
+            lng: 139.6503,
+            panoramaxBbox: "139.6460,35.6730,139.6550,35.6800",
+            fallbackNodes: []
+          },
+          {
+            name: "Seul — Jongno, Güney Kore",
+            region: "Doğu Asya — Hangıl tabelaları, modern cepheler ve dağ silueti",
+            lat: 37.5665,
+            lng: 126.978,
+            panoramaxBbox: "126.9740,37.5630,126.9830,37.5700",
+            fallbackNodes: []
+          },
+          {
+            name: "Bangkok — Rattanakosin, Tayland",
+            region: "Güneydoğu Asya — Tay alfabesi, tapınak detayları ve tropik bitki örtüsü",
+            lat: 13.7563,
+            lng: 100.5018,
+            panoramaxBbox: "100.4980,13.7530,100.5060,13.7600",
+            fallbackNodes: []
+          },
+          {
+            name: "Cape Town — City Bowl, Güney Afrika",
+            region: "Güney Afrika — İngilizce ve Afrikaanca tabelalar, Masa Dağı manzarası",
+            lat: -33.9249,
+            lng: 18.4241,
+            panoramaxBbox: "18.4200,-33.9280,18.4290,-33.9220",
+            fallbackNodes: []
+          },
+          {
+            name: "Sydney — Circular Quay, Avustralya",
+            region: "Okyanusya — İngilizce tabelalar, liman yapıları ve sol trafik",
+            lat: -33.8688,
+            lng: 151.2093,
+            panoramaxBbox: "151.2050,-33.8720,151.2140,-33.8660",
+            fallbackNodes: []
+          },
+          {
+            name: "Dubai — Downtown, Birleşik Arap Emirlikleri",
+            region: "Orta Doğu — Arapça ve İngilizce tabelalar, modern yüksek yapılar",
+            lat: 25.2048,
+            lng: 55.2708,
+            panoramaxBbox: "55.2670,25.2020,55.2750,25.2080",
+            fallbackNodes: []
+          },
+          {
+            name: "Buenos Aires — Microcentro, Arjantin",
+            region: "Güney Amerika — İspanyolca tabelalar, Avrupa etkili mimari",
+            lat: -34.6037,
+            lng: -58.3816,
+            panoramaxBbox: "-58.3860,-34.6070,-58.3770,-34.6000",
+            fallbackNodes: []
+          }
+        ];
+
+        let deck = [];
+        let roundIndex = 0;
+        let streetGraph = []; // O turdaki gerçek sokak koordinatları ve 360° bağlantılı noktalar
+        let currentNodeIdx = 0;
+        let spawnNodeIdx = 0;
+        let totalWalkedMeters = 0;
+
+        let totalScore = 0;
+        let streak = 0;
+        let hitsCount = 0;
+        let bestScore = readBestScore();
+        let timeLeft = ROUND_SECONDS;
+        let timerHandle = null;
+        let hintUsed = false;
+        let submitted = false;
+        let picked = null;
+        let roundHistory = [];
+
+        let viewer = null;
+        let panoramaRenderToken = 0;
+        let compassInterval = null;
+        let map = null;
+        let guessPin = null;
+        let targetPin = null;
+        let distanceLine = null;
+
+        const dom = {
+          round: document.getElementById("hud-round"),
+          score: document.getElementById("hud-score"),
+          streak: document.getElementById("hud-streak"),
+          best: document.getElementById("hud-best"),
+          timer: document.getElementById("hud-timer"),
+          timerFill: document.getElementById("timer-fill"),
+          streamStatus: document.getElementById("stream-status"),
+          loading: document.getElementById("stage-loading"),
+          loadingText: document.getElementById("loading-text"),
+          compassHud: document.getElementById("compass-hud"),
+          stepBackBtn: document.getElementById("step-back-btn"),
+          stepForwardBtn: document.getElementById("step-forward-btn"),
+          walkHelp: document.getElementById("walk-help"),
+          imageAttribution: document.getElementById("image-attribution"),
+          stepBadge: document.getElementById("step-badge"),
+          distanceWalked: document.getElementById("distance-walked"),
+          resetSpawnBtn: document.getElementById("reset-spawn-btn"),
+          hintBtn: document.getElementById("hint-btn"),
+          hintBanner: document.getElementById("hint-banner"),
+          pickedCoords: document.getElementById("picked-coords"),
+          clearBtn: document.getElementById("clear-btn"),
+          submitBtn: document.getElementById("submit-btn"),
+          nextBtn: document.getElementById("next-btn"),
+          resultBox: document.getElementById("round-result"),
+          modal: document.getElementById("summary-modal"),
+          finalScore: document.getElementById("final-score"),
+          finalHits: document.getElementById("final-hits"),
+          finalBest: document.getElementById("final-best"),
+          historyList: document.getElementById("history-list"),
+          restartBtn: document.getElementById("restart-btn")
+        };
+
+        function haversineKm(lat1, lng1, lat2, lng2) {
+          const R = 6371;
+          const rad = (deg) => (deg * Math.PI) / 180;
+          const dLat = rad(lat2 - lat1);
+          const dLng = rad(lng2 - lng1);
+          const a =
+            Math.sin(dLat / 2) ** 2 +
+            Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLng / 2) ** 2;
+          return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
         }
+
+        function bearingDeg(lat1, lng1, lat2, lng2) {
+          const rad = (d) => (d * Math.PI) / 180;
+          const deg = (r) => (r * 180) / Math.PI;
+          const y = Math.sin(rad(lng2 - lng1)) * Math.cos(rad(lat2));
+          const x =
+            Math.cos(rad(lat1)) * Math.sin(rad(lat2)) -
+            Math.sin(rad(lat1)) * Math.cos(rad(lat2)) * Math.cos(rad(lng2 - lng1));
+          return (deg(Math.atan2(y, x)) + 360) % 360;
+        }
+
+        function cardinalLabel(deg) {
+          const dirs = ["Kuzey", "Kuzeydoğu", "Doğu", "Güneydoğu", "Güney", "Güneybatı", "Batı", "Kuzeybatı"];
+          const idx = Math.round(((deg % 360) + 360) % 360 / 45) % 8;
+          return dirs[idx];
+        }
+
+        // Açık Panoramax (OpenStreetMap 360° Sokak Görünümü) API'sinden gerçek sıralı 360° sokak karelerini çeker
+        function featureCoordinates(feature) {
+          const properties = feature.properties || {};
+          const geometry = feature.geometry || {};
+          const coordinates = geometry.coordinates;
+
+          if (geometry.type === "Point" && Array.isArray(coordinates)) {
+            return { lng: Number(coordinates[0]), lat: Number(coordinates[1]) };
+          }
+
+          const lon = Number(properties["geovisio:longitude"] ?? properties.longitude);
+          const lat = Number(properties["geovisio:latitude"] ?? properties.latitude);
+          if (Number.isFinite(lat) && Number.isFinite(lon)) return { lat, lng: lon };
+
+          if (Array.isArray(feature.bbox) && feature.bbox.length >= 4) {
+            return {
+              lng: (Number(feature.bbox[0]) + Number(feature.bbox[2])) / 2,
+              lat: (Number(feature.bbox[1]) + Number(feature.bbox[3])) / 2
+            };
+          }
+
+          // Some Panoramax items expose a polygon footprint rather than a point.
+          let ring = null;
+          if (geometry.type === "Polygon") ring = coordinates && coordinates[0];
+          if (geometry.type === "MultiPolygon") ring = coordinates && coordinates[0] && coordinates[0][0];
+          if (Array.isArray(ring) && ring.length) {
+            const valid = ring.filter((pair) => Array.isArray(pair) && Number.isFinite(Number(pair[0])) && Number.isFinite(Number(pair[1])));
+            if (valid.length) {
+              return {
+                lng: valid.reduce((sum, pair) => sum + Number(pair[0]), 0) / valid.length,
+                lat: valid.reduce((sum, pair) => sum + Number(pair[1]), 0) / valid.length
+              };
+            }
+          }
+          return null;
+        }
+
+        function isPanoramaFeature(feature) {
+          const p = feature.properties || {};
+          const fov = Number(
+            p["view:field_of_view"] ??
+            p.field_of_view ??
+            p["pers:interior_orientation"]?.field_of_view ??
+            p["geovisio:field_of_view"]
+          );
+          const projection = String(
+            p["exif:ProjectionType"] ??
+            p["geovisio:projection"] ??
+            p.projection ??
+            p.type ??
+            ""
+          ).toLowerCase();
+
+          return fov >= 350 ||
+            projection.includes("equirectangular") ||
+            projection.includes("spherical") ||
+            (!Number.isFinite(fov) && !!assetUrl(feature));
+        }
+
+        function safeHttpUrl(value, base = "https://api.panoramax.xyz") {
+          if (!value || typeof value !== "string") return "";
+          try {
+            const parsed = new URL(value, base);
+            return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.href : "";
+          } catch (_) {
+            return "";
+          }
+        }
+
+        function assetUrl(feature) {
+          const assets = feature.assets || {};
+          const hd = assets.hd;
+          const sd = assets.sd;
+          const href = (asset) => typeof asset === "string" ? asset : asset && asset.href;
+          const candidate = href(hd) || href(sd);
+          return safeHttpUrl(candidate) ||
+            (feature.id ? `https://api.panoramax.xyz/api/pictures/${encodeURIComponent(feature.id)}/hd.jpg` : "");
+        }
+
+        async function fetchLiveStreetSequence(seed) {
+          const params = new URLSearchParams({
+            bbox: seed.panoramaxBbox,
+            limit: "100",
+            filter: "field_of_view=360"
+          });
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 12000);
+
+          let geojson;
+          try {
+            const response = await fetch(`https://api.panoramax.xyz/api/search?${params.toString()}`, {
+              method: "GET",
+              mode: "cors",
+              credentials: "omit",
+              headers: { Accept: "application/geo+json, application/json" },
+              signal: controller.signal
+            });
+            if (!response.ok) throw new Error(`Panoramax yanıtı: ${response.status}`);
+            geojson = await response.json();
+          } finally {
+            clearTimeout(timeoutId);
+          }
+          const features = Array.isArray(geojson.features) ? geojson.features : [];
+
+          const usable = features.filter((feature) => {
+            const point = featureCoordinates(feature);
+            return point &&
+              Number.isFinite(point.lat) &&
+              Number.isFinite(point.lng) &&
+              Math.abs(point.lat) <= 90 &&
+              Math.abs(point.lng) <= 180 &&
+              !!assetUrl(feature) &&
+              isPanoramaFeature(feature);
+          });
+
+          if (!usable.length) throw new Error("Bu bölgede doğrulanmış 360° panorama bulunamadı");
+
+          const groups = new Map();
+          for (const feature of usable) {
+            const collectionLink = (feature.links || []).find((link) => link.rel === "collection");
+            const key = feature.collection || feature.properties?.["geovisio:sequence_id"] ||
+              collectionLink?.href || "unsequenced";
+            if (!groups.has(key)) groups.set(key, []);
+            groups.get(key).push(feature);
+          }
+
+          const sequences = [...groups.values()];
+          for (const sequence of sequences) {
+            sequence.sort((a, b) => {
+              const rankA = Number(a.properties?.["geovisio:rank_in_collection"]);
+              const rankB = Number(b.properties?.["geovisio:rank_in_collection"]);
+              if (Number.isFinite(rankA) && Number.isFinite(rankB) && rankA !== rankB) return rankA - rankB;
+              const dateA = Date.parse(a.properties?.datetime || a.properties?.datetimetz || "") || 0;
+              const dateB = Date.parse(b.properties?.datetime || b.properties?.datetimetz || "") || 0;
+              return dateA - dateB;
+            });
+          }
+
+          // Prefer a sequence with several connected panoramas and close to the requested area.
+          sequences.sort((a, b) => {
+            const nearest = (sequence) => Math.min(...sequence.map((feature) => {
+              const point = featureCoordinates(feature);
+              return haversineKm(seed.lat, seed.lng, point.lat, point.lng);
+            }));
+            const distanceA = nearest(a);
+            const distanceB = nearest(b);
+            return (distanceA - distanceB) || (b.length - a.length);
+          });
+
+          const bestSequence = sequences[0] || [];
+          const nodes = bestSequence.slice(0, 24).map((feature, index) => {
+            const point = featureCoordinates(feature);
+            const properties = feature.properties || {};
+            const heading = Number(
+              properties["view:azimuth"] ??
+              properties["geovisio:heading"] ??
+              properties.heading ??
+              0
+            );
+            return {
+              id: feature.id || `node-${index}`,
+              lat: point.lat,
+              lng: point.lng,
+              heading: Number.isFinite(heading) ? heading : 0,
+              url: assetUrl(feature),
+              producer: typeof properties["geovisio:producer"] === "string" ? properties["geovisio:producer"] : "",
+              sourceUrl: feature.id ? `https://explore.panoramax.fr/?pic=${encodeURIComponent(feature.id)}` : "https://explore.panoramax.fr/",
+              licenseUrl: safeHttpUrl((feature.links || []).find((link) => link.rel === "license")?.href)
+            };
+          }).filter((node) => node.url);
+
+          if (!nodes.length) throw new Error("Gösterilebilir panorama bulunamadı");
+          return nodes;
+        }
+
+        function createArrowHotspot(hotSpotDiv, args) {
+          hotSpotDiv.classList.add("street-arrow-hotspot");
+          hotSpotDiv.title = args.label;
+          hotSpotDiv.innerHTML = `<svg viewBox="0 0 24 24"><path d="M12 4l-8 8h5v8h6v-8h5z"/></svg>`;
+        }
+
+        function updateImageAttribution(node, fallback = false) {
+          if (!dom.imageAttribution) return;
+          dom.imageAttribution.replaceChildren();
+
+          const link = document.createElement("a");
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.href = node?.sourceUrl || "https://explore.panoramax.fr/";
+          link.textContent = fallback
+            ? "Google Maps / Street View görüntüsü"
+            : node?.producer
+              ? `© Panoramax / ${node.producer} · kaynak ve lisans`
+              : "Panoramax · görüntü kaynağı ve lisans";
+          dom.imageAttribution.append(link);
+
+          if (!fallback && node?.licenseUrl) {
+            dom.imageAttribution.append(document.createTextNode(" · "));
+            const license = document.createElement("a");
+            license.href = node.licenseUrl;
+            license.target = "_blank";
+            license.rel = "noopener noreferrer";
+            license.textContent = "lisans";
+            dom.imageAttribution.append(license);
+          }
+        }
+
+        function walkToNode(targetIdx, preserveYaw = true) {
+          if (targetIdx < 0 || targetIdx >= streetGraph.length) return;
+          if (!streetGraph[targetIdx]?.url) {
+            showStreetViewFallback(deck[roundIndex]);
+            return;
+          }
+
+          const prevNode = streetGraph[currentNodeIdx];
+          const nextNode = streetGraph[targetIdx];
+
+          if (prevNode && nextNode && targetIdx !== currentNodeIdx) {
+            const stepMeters = Math.round(haversineKm(prevNode.lat, prevNode.lng, nextNode.lat, nextNode.lng) * 1000);
+            if (stepMeters > 0 && stepMeters < 500) {
+              totalWalkedMeters += stepMeters;
+            } else {
+              totalWalkedMeters += 12;
+            }
+          }
+
+          const currentYaw = preserveYaw && viewer ? viewer.getYaw() : 0;
+          currentNodeIdx = targetIdx;
+
+          dom.stepBadge.textContent = `Sokak Noktası ${currentNodeIdx + 1} / ${streetGraph.length}`;
+          updateImageAttribution(nextNode, false);
+          dom.distanceWalked.textContent = `Yürünen mesafe: ${totalWalkedMeters} m`;
+          dom.stepBackBtn.disabled = currentNodeIdx <= 0;
+          dom.stepForwardBtn.disabled = currentNodeIdx >= streetGraph.length - 1;
+
+          dom.loading.hidden = false;
+          dom.loadingText.textContent = "Adım atılıyor, sokak görünümü güncelleniyor...";
+
+          // Gerçek koordinat yönüne göre ileri ve geri sokak okları yerleştir
+          const hotSpots = [];
+          if (currentNodeIdx < streetGraph.length - 1) {
+            const ahead = streetGraph[currentNodeIdx + 1];
+            const worldBearing = bearingDeg(nextNode.lat, nextNode.lng, ahead.lat, ahead.lng);
+            const relYaw = ((worldBearing - nextNode.heading + 540) % 360) - 180;
+            hotSpots.push({
+              pitch: -12,
+              yaw: relYaw,
+              createTooltipFunc: createArrowHotspot,
+              createTooltipArgs: { label: "İleri Yürü" },
+              clickHandlerFunc: () => walkToNode(currentNodeIdx + 1, true)
+            });
+          }
+
+          if (currentNodeIdx > 0) {
+            const behind = streetGraph[currentNodeIdx - 1];
+            const worldBearing = bearingDeg(nextNode.lat, nextNode.lng, behind.lat, behind.lng);
+            const relYaw = ((worldBearing - nextNode.heading + 540) % 360) - 180;
+            hotSpots.push({
+              pitch: -12,
+              yaw: relYaw,
+              createTooltipFunc: createArrowHotspot,
+              createTooltipArgs: { label: "Geri Adım" },
+              clickHandlerFunc: () => walkToNode(currentNodeIdx - 1, true)
+            });
+          }
+
+          destroyPanoramaViewer();
+          const renderToken = panoramaRenderToken;
+          const requestRoundToken = roundLoadToken;
+
+          if (!window.pannellum || typeof window.pannellum.viewer !== "function") {
+            showStreetViewFallback(deck[roundIndex]);
+            return;
+          }
+
+          try {
+            viewer = window.pannellum.viewer("pano-viewer", {
+              type: "equirectangular",
+              panorama: nextNode.url,
+              autoLoad: true,
+              showControls: true,
+              compass: false,
+              yaw: currentYaw,
+              pitch: 0,
+              hfov: 105,
+              minHfov: 45,
+              maxHfov: 120,
+              hotSpots
+            });
+
+            viewer.on("load", () => {
+              if (renderToken !== panoramaRenderToken || requestRoundToken !== roundLoadToken) return;
+              dom.loading.hidden = true;
+            });
+
+            viewer.on("error", () => {
+              if (renderToken !== panoramaRenderToken || requestRoundToken !== roundLoadToken) return;
+              showStreetViewFallback(deck[roundIndex], requestRoundToken);
+            });
+          } catch (error) {
+            console.warn("Panorama açılamadı; Street View yedeği açılıyor.", error);
+            showStreetViewFallback(deck[roundIndex]);
+          }
+        }
+
+        let roundLoadToken = 0;
+
+        function destroyPanoramaViewer() {
+          panoramaRenderToken += 1;
+          if (viewer && typeof viewer.destroy === "function") {
+            try { viewer.destroy(); } catch (_) {}
+          }
+          viewer = null;
+          const host = document.getElementById("pano-viewer");
+          if (host) host.replaceChildren();
+        }
+
+        function showStreetViewFallback(seed, token = roundLoadToken) {
+          if (token !== roundLoadToken) return;
+          destroyPanoramaViewer();
+
+          streetGraph = [{ id: "street-view-fallback", lat: seed.lat, lng: seed.lng, heading: 0, url: "" }];
+          currentNodeIdx = 0;
+          spawnNodeIdx = 0;
+          dom.stepBadge.textContent = "Google Street View";
+          updateImageAttribution({
+            sourceUrl: "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=" +
+              encodeURIComponent(`${seed.lat},${seed.lng}`)
+          }, true);
+          dom.distanceWalked.textContent = "Yürünen mesafe: —";
+          dom.stepBackBtn.disabled = true;
+          dom.stepForwardBtn.disabled = true;
+          dom.resetSpawnBtn.disabled = true;
+          if (dom.walkHelp) dom.walkHelp.textContent = "Yedek görünümde Google Street View içindeki okları kullan; konumu sağdaki haritadan tahmin et.";
+
+          const frame = document.createElement("iframe");
+          frame.title = `${seed.name} — Google Street View`;
+          frame.loading = "eager";
+          frame.allow = "fullscreen; geolocation";
+          frame.referrerPolicy = "strict-origin-when-cross-origin";
+          frame.src = "https://www.google.com/maps?layer=c&cbll=" +
+            encodeURIComponent(`${seed.lat},${seed.lng}`) +
+            "&cbp=12,20,0,0,0&output=svembed";
+
+          document.getElementById("pano-viewer").replaceChildren(frame);
+          dom.streamStatus.textContent = "YEDEK MOD • GOOGLE STREET VIEW";
+          dom.loading.hidden = true;
+        }
+
+        async function loadRoundStreet(seed) {
+          const token = ++roundLoadToken;
+          dom.loading.hidden = false;
+          dom.loadingText.textContent = "Bu bölgedeki gerçek 360° sokak kareleri aranıyor...";
+          dom.distanceWalked.textContent = "Yürünen mesafe: 0 m";
+          dom.resetSpawnBtn.disabled = false;
+
+          try {
+            const nodes = await fetchLiveStreetSequence(seed);
+            if (token !== roundLoadToken) return;
+            streetGraph = nodes;
+            spawnNodeIdx = Math.floor(nodes.length / 3);
+            currentNodeIdx = spawnNodeIdx;
+            dom.streamStatus.textContent = `CANLI 360° SOKAK AĞI • ${nodes.length} NOKTA`;
+            if (dom.walkHelp) dom.walkHelp.textContent = "Ekrandaki yön oklarına tıkla veya W / ↑ tuşlarıyla ilerle; fareyle 360° çevir.";
+            walkToNode(spawnNodeIdx, false);
+          } catch (error) {
+            if (token !== roundLoadToken) return;
+            console.warn("Canlı panorama bulunamadı; Street View yedeği açılıyor.", error);
+            dom.loadingText.textContent = "Açık 360° panorama bulunamadı. Yedek sokak görünümü açılıyor...";
+            showStreetViewFallback(seed, token);
+          }
+        }
+
+        function computeScore(km, usedHint, currentStreak) {
+          const raw = Math.round(5000 * Math.exp(-km / 1750));
+          const streakBonus = Math.round(raw * Math.min(currentStreak, 5) * 0.1);
+          const penalty = usedHint ? 400 : 0;
+          return Math.max(0, raw + streakBonus - penalty);
+        }
+
+        function initGuessMap() {
+          map = L.map("guess-map", {
+            center: [30, 10],
+            zoom: 2,
+            minZoom: 1,
+            maxZoom: 17,
+            worldCopyJump: true
+          });
+
+          const satelliteLayer = L.tileLayer(
+            "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+            { attribution: "Tiles &copy; Esri — Source: Esri, Maxar, Earthstar Geographics" }
+          );
+
+          const osmFallbackLayer = L.tileLayer(
+            "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+            { attribution: "&copy; OpenStreetMap contributors" }
+          );
+
+          let tileErrors = 0;
+          satelliteLayer.on("tileerror", () => {
+            tileErrors += 1;
+            if (tileErrors >= 4 && !map.hasLayer(osmFallbackLayer)) {
+              map.removeLayer(satelliteLayer);
+              osmFallbackLayer.addTo(map);
+            }
+          });
+
+          satelliteLayer.addTo(map);
+
+          map.on("click", (ev) => {
+            if (submitted) return;
+            const wrapped = ev.latlng.wrap();
+            picked = wrapped;
+
+            if (guessPin) {
+              guessPin.setLatLng(wrapped);
+            } else {
+              guessPin = L.circleMarker(wrapped, {
+                radius: 8,
+                color: "#b45309",
+                fillColor: "#f59e0b",
+                fillOpacity: 0.9,
+                weight: 2
+              }).addTo(map);
+            }
+
+            dom.pickedCoords.textContent = `Seçilen konum: ${wrapped.lat.toFixed(2)}°, ${wrapped.lng.toFixed(2)}°`;
+            dom.clearBtn.disabled = false;
+            dom.submitBtn.disabled = false;
+          });
+
+          requestAnimationFrame(() => map.invalidateSize());
+          window.addEventListener("resize", () => {
+            if (map) map.invalidateSize({ pan: false });
+          }, { passive: true });
+        }
+
+        function shuffleLocations() {
+          const arr = [...STREET_SEEDS];
+          for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+          }
+          return arr.slice(0, TOTAL_ROUNDS);
+        }
+
+        function refreshHud() {
+          dom.round.textContent = `${Math.min(roundIndex + 1, TOTAL_ROUNDS)} / ${TOTAL_ROUNDS}`;
+          dom.score.textContent = totalScore.toLocaleString("tr-TR");
+          dom.streak.textContent = `${streak} / ${TOTAL_ROUNDS}`;
+
+          if (totalScore > bestScore) {
+            bestScore = totalScore;
+            saveBestScore(bestScore);
+          }
+          dom.best.textContent = bestScore.toLocaleString("tr-TR");
+
+          dom.timer.textContent = `${timeLeft} sn`;
+          const pct = Math.max(0, (timeLeft / ROUND_SECONDS) * 100);
+          dom.timerFill.style.width = `${pct}%`;
+          dom.timerFill.style.backgroundColor =
+            timeLeft <= 10 ? "#b91c1c" : timeLeft <= 25 ? "#d97706" : "#15803d";
+        }
+
+        function startRoundTimer() {
+          clearInterval(timerHandle);
+          timeLeft = ROUND_SECONDS;
+          refreshHud();
+
+          timerHandle = setInterval(() => {
+            timeLeft -= 1;
+            refreshHud();
+            if (timeLeft <= 0) {
+              clearInterval(timerHandle);
+              finalizeRound(true);
+            }
+          }, 1000);
+        }
+
+        function clearMapOverlays() {
+          if (!map) return;
+          if (guessPin) { map.removeLayer(guessPin); guessPin = null; }
+          if (targetPin) { map.removeLayer(targetPin); targetPin = null; }
+          if (distanceLine) { map.removeLayer(distanceLine); distanceLine = null; }
+        }
+
+        function setupRound() {
+          roundLoadToken += 1;
+          destroyPanoramaViewer();
+          const seed = deck[roundIndex];
+          submitted = false;
+          hintUsed = false;
+          picked = null;
+
+          clearMapOverlays();
+          if (map) {
+            map.setView([30, 10], 2);
+            setTimeout(() => map.invalidateSize(), 100);
+          }
+
+          dom.hintBtn.disabled = false;
+          dom.hintBanner.hidden = true;
+          dom.hintBanner.textContent = "";
+
+          dom.pickedCoords.textContent = "Henüz harita seçilmedi";
+          dom.clearBtn.disabled = true;
+          dom.submitBtn.disabled = true;
+          dom.submitBtn.hidden = false;
+          dom.nextBtn.hidden = true;
+          dom.resultBox.hidden = true;
+
+          loadRoundStreet(seed);
+          startRoundTimer();
+        }
+
+        function finalizeRound(byTimeout) {
+          if (submitted) return;
+          submitted = true;
+          clearInterval(timerHandle);
+
+          const seed = deck[roundIndex];
+          const activeNode = streetGraph[currentNodeIdx] || { lat: seed.lat, lng: seed.lng };
+
+          dom.submitBtn.disabled = true;
+          dom.submitBtn.hidden = true;
+          dom.clearBtn.disabled = true;
+          dom.hintBtn.disabled = true;
+
+          let km = null;
+          let earned = 0;
+
+          if (picked) {
+            km = haversineKm(picked.lat, picked.lng, activeNode.lat, activeNode.lng);
+            const isAccurate = km <= 250;
+            if (isAccurate) {
+              streak += 1;
+              hitsCount += 1;
+            } else {
+              streak = 0;
+            }
+            earned = computeScore(km, hintUsed, streak);
+
+            if (map) {
+              targetPin = L.circleMarker([activeNode.lat, activeNode.lng], {
+                radius: 8,
+                color: "#15803d",
+                fillColor: "#22c55e",
+                fillOpacity: 0.95,
+                weight: 2
+              }).addTo(map);
+
+              distanceLine = L.polyline(
+                [[picked.lat, picked.lng], [activeNode.lat, activeNode.lng]],
+                { color: "#b45309", weight: 2.5, dashArray: "6 6" }
+              ).addTo(map);
+
+              map.fitBounds(distanceLine.getBounds().pad(0.28));
+            }
+          } else {
+            streak = 0;
+            if (map) {
+              targetPin = L.circleMarker([activeNode.lat, activeNode.lng], {
+                radius: 8,
+                color: "#15803d",
+                fillColor: "#22c55e",
+                fillOpacity: 0.95,
+                weight: 2
+              }).addTo(map);
+              map.setView([activeNode.lat, activeNode.lng], 6);
+            }
+          }
+
+          totalScore += earned;
+          refreshHud();
+
+          roundHistory.push({
+            name: seed.name,
+            km: km !== null ? `${Math.round(km).toLocaleString("tr-TR")} km` : "Tahmin yok",
+            earned
+          });
+
+          dom.resultBox.hidden = false;
+          const resultName = document.createElement("strong");
+          resultName.textContent = seed.name;
+          dom.resultBox.replaceChildren(resultName, document.createElement("br"));
+          if (picked) {
+            dom.resultBox.append(
+              document.createTextNode("Mesafe: "),
+              Object.assign(document.createElement("strong"), { textContent: `${Math.round(km).toLocaleString("tr-TR")} km` }),
+              document.createTextNode(` • Kazanılan: +${earned.toLocaleString("tr-TR")} puan`)
+            );
+          } else {
+            dom.resultBox.append(document.createTextNode(`${byTimeout ? "Süre doldu!" : "İşaret konmadı."} • +0 puan`));
+          }
+
+          dom.nextBtn.textContent = roundIndex + 1 >= TOTAL_ROUNDS ? "Sonuçları Gör →" : "Sonraki Tur →";
+          dom.nextBtn.hidden = false;
+        }
+
+        function showSummary() {
+          dom.finalScore.textContent = totalScore.toLocaleString("tr-TR");
+          dom.finalHits.textContent = `${hitsCount} / ${TOTAL_ROUNDS}`;
+          dom.finalBest.textContent = bestScore.toLocaleString("tr-TR");
+
+          dom.historyList.innerHTML = roundHistory
+            .map(
+              (item, idx) =>
+                `<li><span><strong>${idx + 1}.</strong> ${item.name} (${item.km})</span><strong>+${item.earned}</strong></li>`
+            )
+            .join("");
+
+          dom.modal.hidden = false;
+          if (dom.restartBtn) dom.restartBtn.focus({ preventScroll: true });
+        }
+
+        function startNewGame() {
+          deck = shuffleLocations();
+          roundIndex = 0;
+          totalScore = 0;
+          streak = 0;
+          hitsCount = 0;
+          roundHistory = [];
+          dom.modal.hidden = true;
+          setupRound();
+        }
+
+        // Canlı pusula açısı güncellemesi
+        compassInterval = setInterval(() => {
+          if (!viewer || !streetGraph[currentNodeIdx]) return;
+          const node = streetGraph[currentNodeIdx];
+          const trueHeading = Math.round(((node.heading + viewer.getYaw()) % 360 + 360) % 360);
+          dom.compassHud.textContent = `${cardinalLabel(trueHeading)} • ${trueHeading}°`;
+        }, 250);
+
+        // Sokak içi yürüme butonları + Klavye W/S desteği
+        dom.stepForwardBtn.addEventListener("click", () => {
+          walkToNode(currentNodeIdx + 1, true);
+        });
+
+        dom.stepBackBtn.addEventListener("click", () => {
+          walkToNode(currentNodeIdx - 1, true);
+        });
+
+        document.addEventListener("keydown", (e) => {
+          const target = e.target;
+          if (target && (target.isContentEditable ||
+              /INPUT|TEXTAREA|SELECT|BUTTON|A/.test(target.tagName))) return;
+          if (e.altKey || e.ctrlKey || e.metaKey) return;
+          if (["w", "W", "ArrowUp"].includes(e.key)) {
+            e.preventDefault();
+            walkToNode(currentNodeIdx + 1, true);
+          } else if (["s", "S", "ArrowDown"].includes(e.key)) {
+            e.preventDefault();
+            walkToNode(currentNodeIdx - 1, true);
+          }
+        });
+
+        dom.resetSpawnBtn.addEventListener("click", () => {
+          walkToNode(spawnNodeIdx, false);
+        });
+
+        dom.hintBtn.addEventListener("click", () => {
+          if (hintUsed || submitted) return;
+          hintUsed = true;
+          dom.hintBtn.disabled = true;
+          dom.hintBanner.textContent = `Bölge İpucu: ${deck[roundIndex].region}`;
+          dom.hintBanner.hidden = false;
+        });
+
+        dom.clearBtn.addEventListener("click", () => {
+          if (submitted) return;
+          picked = null;
+          if (guessPin && map) {
+            map.removeLayer(guessPin);
+            guessPin = null;
+          }
+          dom.pickedCoords.textContent = "Henüz harita seçilmedi";
+          dom.clearBtn.disabled = true;
+          dom.submitBtn.disabled = true;
+        });
+
+        dom.submitBtn.addEventListener("click", () => finalizeRound(false));
+
+        dom.nextBtn.addEventListener("click", () => {
+          roundIndex += 1;
+          if (roundIndex >= TOTAL_ROUNDS) {
+            showSummary();
+          } else {
+            setupRound();
+          }
+        });
+
+        dom.restartBtn.addEventListener("click", startNewGame);
+
+        initGuessMap();
+        startNewGame();
+
+        window.addEventListener("pagehide", () => {
+          clearInterval(timerHandle);
+          clearInterval(compassInterval);
+          roundLoadToken += 1;
+          destroyPanoramaViewer();
+        }, { once: true });
       }
-    });
 
-    container.addEventListener("pointerdown", function (event) {
-      if (state.answered || !guessMap) return;
-      const rect = container.getBoundingRect
-        ? container.getBoundingRect()
-        : container.getBoundingClientRect();
-      const point = window.L.point(event.clientX - rect.left, event.clientY - rect.top);
-      const latlng = guessMap.containerPointToLatLng(point);
-      state.guess = { lat: latlng.lat, lng: latlng.lng };
-      showGuessMarkerDom(point);
-      $("guessCoords").textContent =
-        Math.abs(latlng.lat).toFixed(1) + "° " + (latlng.lat >= 0 ? "N" : "S") +
-        " · " + Math.abs(latlng.lng).toFixed(1) + "° " + (latlng.lng >= 0 ? "E" : "W");
-      $("submitGuess").disabled = false;
-    });
-  }
-
-  function nextRound() {
-    clearInterval(state.timer);
-    state.round++;
-    if (state.round > state.limit) {
-      endGame();
-      return;
-    }
-    state.target = choosePlace();
-    state.answered = false;
-    $("resultBox").hidden = true;
-    $("guessForm").hidden = false;
-    $("submitGuess").disabled = true;
-    $("roundValue").textContent = state.round + " / " + state.limit;
-    $("hintCount").textContent = "0/3";
-    $("hintBox").hidden = true;
-    $("hintBox").textContent = "";
-    $("sceneType").textContent = "ROUND " + state.round + " — " +
-      ["Easy", "Medium", "World", "Hard", "Expert"][state.round - 1];
-    resetMap();
-    showPlace(state.target);
-    startClock();
-  }
-
-  function drawStats() {
-    $("scoreValue").textContent = state.score.toLocaleString("tr-TR");
-    $("streakValue").textContent = state.roundScores.length + " / " + state.limit;
-    $("timerValue").textContent = state.time + " sn";
-    $("timerBar").style.width = (state.time / 45 * 100) + "%";
-    document.querySelector(".timer-stat").classList.toggle("low", state.time <= 10);
-  }
-
-  function setActualMarker(lat, lng) {
-    if (!guessMap || typeof window.L === "undefined") return;
-    actualMarker = window.L.marker([lat, lng], {
-      icon: window.L.divIcon({
-        className: "actual-marker-div",
-        html: '<span class="actual-marker-dot"></span>',
-        iconSize: [32, 32],
-        iconAnchor: [16, 16]
-      }),
-      zIndexOffset: 1100
-    }).addTo(guessMap);
-    let overlay = document.getElementById("actual-marker-overlay");
-    if (!overlay) {
-      overlay = document.createElement("div");
-      overlay.id = "actual-marker-overlay";
-      overlay.className = "actual-marker-overlay";
-      overlay.setAttribute("aria-hidden", "true");
-      $("guessMap").appendChild(overlay);
-    }
-    const point = guessMap.latLngToContainerPoint([lat, lng]);
-    overlay.hidden = false;
-    overlay.style.left = point.x + "px";
-    overlay.style.top = point.y + "px";
-  }
-
-  $("clearGuess").addEventListener("click", () => {
-    if (!state.answered) resetMap();
-  });
-  $("skipBtn").addEventListener("click", () => {
-    if (!state.answered) finishRound();
-  });
-  $("hintBtn").addEventListener("click", () => {
-    if (state.answered || !state.target) return;
-    const hintCount = $("hintCount");
-    const current = Number(hintCount.textContent.split("/")[0] || 0);
-    if (current >= 3) return;
-    const hint = current === 0
-      ? "Continent: " + ((COUNTRIES[state.target.iso] || ["", "", "World"])[2])
-      : current === 1
-        ? (state.target.lat >= 0 ? "The location is in the Northern Hemisphere." : "The location is in the Southern Hemisphere.")
-        : "Approximate latitude: " + Math.round(Math.abs(state.target.lat) / 10) * 10 + "°";
-    $("hintBox").hidden = false;
-    $("hintBox").textContent = hint;
-    hintCount.textContent = (current + 1) + "/3";
-    state.time = Math.max(0, state.time - 5);
-    drawStats();
-  });
-
-  function finishRound() {
-    if (state.answered) return;
-    state.answered = true;
-    clearInterval(state.timer);
-
-    if (!state.guess) {
-      state.roundScores.push(0);
-      state.score += 0;
-      $("resultTitle").textContent = "No guess submitted";
-      $("resultText").innerHTML =
-        "Correct location: <strong>" + state.target.name + "</strong> — " +
-        ((COUNTRIES[state.target.iso] || ["", state.target.iso])[0]);
-      $("resultBox").className = "result-box wrong";
-    } else {
-      const distance = haversine(
-        state.guess.lat, state.guess.lng,
-        state.target.lat, state.target.lng
-      );
-      let points = Math.max(0, Math.round(5000 * Math.exp(-distance / 2200)));
-      points = Math.round(points + Math.min(500, state.time * 8));
-      points = Math.min(5500, points);
-      state.score += points;
-      state.roundScores.push(points);
-
-      setActualMarker(state.target.lat, state.target.lng);
-      if (guessMap && typeof window.L !== "undefined") {
-        resultLine = window.L.polyline(
-          [[state.guess.lat, state.guess.lng], [state.target.lat, state.target.lng]],
-          { color: "#1f2b2d", weight: 3, dashArray: "8 7", opacity: 0.9 }
-        ).addTo(guessMap);
-        guessMap.fitBounds(resultLine.getBounds(), { padding: [25, 25], maxZoom: 6 });
-        if (guessMap.dragging) guessMap.dragging.disable();
-        if (guessMap.scrollWheelZoom) guessMap.scrollWheelZoom.disable();
-        guessMap.getContainer().classList.add("is-locked");
-      }
-
-      const country = (COUNTRIES[state.target.iso] || ["", state.target.iso, ""])[0];
-      $("resultTitle").textContent = distance < 50 ? "Incredibly close! 🎯" :
-        distance < 500 ? "Excellent guess!" : distance < 2000 ? "Good guess" : "Far from the location";
-      $("resultText").innerHTML =
-        "<strong>" + state.target.name + "</strong> — " + country + "<br>" +
-        distance.toLocaleString("en-US", { maximumFractionDigits: 0 }) + " km away · +" +
-        points.toLocaleString("en-US") + " points";
-      $("resultBox").className = "result-box";
-    }
-
-    drawStats();
-    $("resultBox").hidden = false;
-    $("guessForm").hidden = true;
-    $("nextBtn").textContent =
-      state.round >= state.limit ? "View final results →" : "Next round →";
-  }
-
-  function endGame() {
-    clearInterval(state.timer);
-    const best = Math.max(state.best, state.score);
-    if (best > state.best) {
-      state.best = best;
-      try { localStorage.setItem("wmbp-geo-guess-best", String(best)); } catch (_) {}
-    }
-    $("bestScore").textContent = state.best.toLocaleString("tr-TR");
-    $("gamePanel").hidden = true;
-    $("endPanel").hidden = false;
-    $("finalScore").innerHTML = state.score.toLocaleString("tr-TR") + " <small>puan</small>";
-    const average = Math.round(state.score / state.limit);
-    $("finalCopy").innerHTML =
-      "Average across 5 rounds: <strong>" + average.toLocaleString("en-US") +
-      "</strong> points · Best score: <strong>" + state.best.toLocaleString("en-US") + "</strong>";
-  }
-
-  function startGame() {
-    clearInterval(state.timer);
-    state.round = 0;
-    state.score = 0;
-    state.roundScores = [];
-    if (!guessMap) initGuessMap();
-    $("endPanel").hidden = true;
-    $("setupPanel").hidden = true;
-    $("gamePanel").hidden = false;
-    nextRound();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
-  $("guessForm").addEventListener("submit", (event) => {
-    event.preventDefault();
-    if (!state.answered && state.guess) finishRound();
-  });
-  $("nextBtn").addEventListener("click", nextRound);
-  $("startGame").addEventListener("click", startGame);
-  $("playAgain").addEventListener("click", startGame);
-  $("exitGame").addEventListener("click", () => {
-    clearInterval(state.timer);
-    $("gamePanel").hidden = true;
-    $("setupPanel").hidden = false;
-    resetMap();
-  });
-
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Enter" &&
-        state.answered &&
-        !$("gamePanel").hidden &&
-        !$("resultBox").hidden &&
-        event.target.tagName !== "BUTTON") {
-      nextRound();
-    }
-  });
-
-  if (places.length < 100) {
-    $("startGame").disabled = true;
-    $("startGame").textContent = "Konum verileri yüklenemedi";
-  }
-})();
+      boot();
+    })();
