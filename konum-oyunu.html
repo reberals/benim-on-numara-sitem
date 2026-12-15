@@ -1,124 +1,158 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="tr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Where in the World? — Location Guessing Game</title>
-  <meta name="description" content="Explore a Street View location, place your guess on a world map, and score by the real distance to the hidden location.">
-  <meta name="theme-color" content="#1f2b2d">
-  <link rel="canonical" href="https://riberseyahaticin.com/konum-oyunu.html">
-  <link rel="icon" href="./favicon.png" type="image/png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./assets/vendor/leaflet.css">
-  <link rel="stylesheet" href="./konum-oyunu.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Dünyada neredeyim?","description":"Explore satellite views and destination photos, then identify the city and country in this world geography game.","dateModified":"2026-12-14","publisher":{"@type":"Organization","name":"World's Most Beautiful Places","url":"https://riberseyahaticin.com/"}}</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dünyada Neredeyim? — 360° Konum Keşif Oyunu</title>
+  <meta name="description" content="Gerçek 360° sokak görüntülerinde keşfe çık, dünyadaki konumunu haritada tahmin et ve puan topla." />
+  <meta name="theme-color" content="#f6f2ea" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231c1917'/%3E%3Cpath d='M32 8c-10 0-18 8-18 18 0 13 18 30 18 30s18-17 18-30C50 16 42 8 32 8zm0 25a7 7 0 1 1 0-14 7 7 0 0 1 0 14z' fill='%23f59e0b'/%3E%3C/svg%3E" />
+
+  <!-- Harita ve 360° görüntüleyici stilleri -->
+  <link rel="preconnect" href="https://unpkg.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css" />
+  <link rel="stylesheet" href="konum-oyunu.css" />
 </head>
 <body>
-  <header class="game-header">
-    <a class="game-brand" href="./index.html"><span class="brand-icon">⌖</span><span>World's Most Beautiful Places</span></a>
-    <nav aria-label="Main menu">
-      <a href="./index.html">Home</a>
-      <a href="./countries.html">Countries</a>
-      <a class="nav-active" href="./konum-oyunu.html">Location game</a>
-    </nav>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/index.html" class="brand">
+        <span class="brand-badge">✦</span>
+        <span>World's Most Beautiful Places</span>
+      </a>
+      <nav class="nav-links">
+        <a href="/index.html">Home</a>
+        <a href="/countries.html">Countries</a>
+        <a href="/konum-oyunu.html" class="active">Location game</a>
+      </nav>
+    </div>
   </header>
 
-  <main class="game-wrap">
-    <section class="game-hero">
-      <div class="hero-copy">
-        <p class="eyebrow">YOUR WORLD-TRAVEL CHALLENGE</p>
-        <h1>Where in the world<br><em>are you?</em></h1>
-<p class="editorial-byline"><span>By the World's Most Beautiful Places editorial team</span><time datetime="2026-12-14">Updated December 14, 2026</time></p>
-        <p>You are placed somewhere on Earth. Look around, inspect the clues and locate the real place on the satellite map.</p>
-        <div class="hero-tags"><span>🌍 5,000+ locations</span><span>🧭 245 countries and territories</span><span>⏱️ 5 timed rounds</span></div>
+  <main class="container">
+    <section class="hud-grid" aria-label="Oyun İstatistikleri">
+      <div class="hud-card">
+        <span class="hud-label">TUR</span>
+        <span class="hud-value" id="hud-round">1 / 5</span>
       </div>
-      <div class="hero-globe" aria-hidden="true"><div class="globe-orbit orbit-one"></div><div class="globe-orbit orbit-two"></div><div class="globe-core">🌐</div><span class="globe-pin pin-one">📍</span><span class="globe-pin pin-two">📍</span><span class="globe-pin pin-three">📍</span></div>
+      <div class="hud-card">
+        <span class="hud-label">PUAN</span>
+        <span class="hud-value" id="hud-score">0</span>
+      </div>
+      <div class="hud-card">
+        <span class="hud-label">DOĞRU SERİ</span>
+        <span class="hud-value" id="hud-streak">0 / 5</span>
+      </div>
+      <div class="hud-card">
+        <span class="hud-label">REKOR</span>
+        <span class="hud-value" id="hud-best">0</span>
+      </div>
+      <div class="hud-card">
+        <span class="hud-label">KALAN SÜRE</span>
+        <span class="hud-value" id="hud-timer">60 sn</span>
+        <div class="timer-track">
+          <div class="timer-fill" id="timer-fill"></div>
+        </div>
+      </div>
     </section>
 
-    <section class="setup-card" id="setupPanel" aria-labelledby="setupTitle">
-      <div class="section-kicker">SET UP YOUR GAME</div>
-      <h2 id="setupTitle">Choose your challenge</h2>
-      <div class="setting-grid challenge-grid">
-        <div class="challenge-step"><span>1</span><b>Easy</b><small>Capitals</small></div>
-        <div class="challenge-step"><span>2</span><b>Medium</b><small>Major cities</small></div>
-        <div class="challenge-step"><span>3</span><b>World</b><small>Mixed places</small></div>
-        <div class="challenge-step"><span>4</span><b>Hard</b><small>Less-known cities</small></div>
-        <div class="challenge-step"><span>5</span><b>Expert</b><small>Global challenge</small></div>
-      </div>
-      <div class="setup-bottom">
-        <div class="highscore-line"><span class="trophy">🏆</span><span>Best score</span><strong id="bestScore">0</strong></div>
-        <button type="button" class="primary-btn" id="startGame">Start game <span aria-hidden="true">→</span></button>
-      </div>
-    </section>
-
-    <section class="game-board" id="gamePanel" hidden aria-live="polite">
-      <div class="score-strip">
-        <div class="score-stat"><small>ROUND</small><strong id="roundValue">1 / 5</strong></div>
-        <div class="score-stat"><small>SCORE</small><strong id="scoreValue">0</strong></div>
-        <div class="score-stat"><small>COMPLETED</small><strong id="streakValue">0 / 5</strong></div>
-        <div class="score-stat timer-stat"><small>TIME LEFT</small><strong id="timerValue">45</strong><div class="timer-track"><span id="timerBar"></span></div></div>
-      </div>
-
-      <div class="play-layout">
-        <section class="scene-card street-card">
-          <div class="scene-topline"><span><i class="live-dot"></i> HIDDEN LOCATION</span><span id="sceneType">STREET VIEW</span></div>
-          <div class="street-frame" id="streetFrame">
-            <div class="scene-loading"><span class="loading-mark">⌖</span><span>Preparing panorama…</span></div>
+    <section class="game-grid">
+      <!-- Sol Panel: Gerçek 360° Sokak Ağı Yürüyüşü -->
+      <article class="panel">
+        <div class="panel-header">
+          <div class="status-pill">
+            <span class="status-dot"></span>
+            <span id="stream-status">CANLI 360° SOKAK AĞI • API ANAHTARSIZ</span>
           </div>
-          <div class="scene-footer"><p id="sceneCaption">Look around and use signs, roads, architecture and scenery as clues.</p><a id="streetViewLink" href="#" target="_blank" rel="noopener">Open full screen ↗</a></div>
-        </section>
-
-        <aside class="answer-card satellite-card">
-          <div class="answer-heading"><span class="answer-icon">🧭</span><div><p class="section-kicker">NEXT DISCOVERY</p><h2>Make your guess</h2></div></div>
-          <p class="answer-intro">Use the Street View clues, place a marker on the map and submit your guess.</p>
-          <form id="guessForm">
-            <div class="guess-map-heading"><span id="guessCoords">No location selected</span><button type="button" class="map-reset" id="clearGuess">Clear</button></div>
-            <div class="guess-map satellite-map" id="guessMap" aria-label="Satellite guess map"></div>
-            <button class="primary-btn submit-btn" id="submitGuess" type="submit" disabled>Submit my guess <span aria-hidden="true">→</span></button>
-          </form>
-          <div class="answer-actions">
-            <button type="button" class="subtle-btn" id="hintBtn">💡 Get a hint <span id="hintCount">0/3</span></button>
-            <button type="button" class="subtle-btn" id="skipBtn">Skip ↷</button>
+          <div class="toolbar-actions">
+            <button type="button" class="chip-btn" id="reset-spawn-btn">Başlangıca Dön</button>
+            <button type="button" class="chip-btn" id="hint-btn">İpucu Al (-400)</button>
           </div>
-          <div class="hint-box" id="hintBox" hidden></div>
-          <div class="result-box" id="resultBox" hidden>
-            <div class="result-title" id="resultTitle"></div>
-            <p id="resultText"></p>
-            <button type="button" class="primary-btn next-btn" id="nextBtn">Next location <span aria-hidden="true">→</span></button>
+        </div>
+
+        <div class="street-stage" id="street-stage">
+          <div id="pano-viewer"></div>
+
+          <div class="compass-hud" id="compass-hud">Kuzey • 0°</div>
+
+          <div class="stage-loading" id="stage-loading" role="status" aria-live="polite">
+            <div class="spinner"></div>
+            <div id="loading-text">Canlı 360° sokak düğümleri bağlanıyor...</div>
           </div>
-        </aside>
-      </div>
-      <button type="button" class="exit-btn" id="exitGame">← Back to game setup</button>
+
+          <div class="walk-bar">
+            <button type="button" class="walk-btn" id="step-back-btn">← Geri Adım</button>
+            <span class="step-badge" id="step-badge">Sokak Noktası 1</span>
+            <button type="button" class="walk-btn" id="step-forward-btn">İleri Yürü →</button>
+          </div>
+        </div>
+
+        <div class="hint-banner" id="hint-banner" hidden></div>
+
+        <div class="panel-footer">
+          <span id="walk-help">Ekrandaki yön oklarıyla veya W / ↑ tuşlarıyla sokakta ilerle; fareyle 360° çevir.</span>
+          <span id="distance-walked">Yürünen mesafe: 0 m</span>
+          <span class="data-attribution" id="image-attribution">Görüntü kaynağı ve lisans bilgileri</span>
+        </div>
+      </article>
+
+      <!-- Sağ Panel: Tahmin Haritası -->
+      <aside class="panel">
+        <div class="guess-body">
+          <div class="guess-title-row">
+            <div class="compass-badge">🧭</div>
+            <div>
+              <span class="hud-label" style="margin:0;color:var(--accent);">SIRADAKİ KEŞİF</span>
+              <h1>Tahminini yap</h1>
+            </div>
+          </div>
+
+          <p class="guess-sub">Sokak işaretleri, dil, trafik yönü, arazi ve mimari ipuçlarına göre haritaya işaret koy.</p>
+
+          <div class="map-meta">
+            <span id="picked-coords">Henüz harita seçilmedi</span>
+            <button type="button" class="clear-link" id="clear-btn" disabled>Temizle</button>
+          </div>
+
+          <div id="guess-map" role="application" aria-label="Tahmin haritası"></div>
+
+          <div class="result-card" id="round-result" role="status" aria-live="polite" hidden></div>
+
+          <button type="button" class="primary-btn" id="submit-btn" disabled>Evet, Tahminimi Gönder →</button>
+          <button type="button" class="primary-btn next-btn" id="next-btn" hidden>Sonraki Tur →</button>
+        </div>
+      </aside>
     </section>
-
-
-    <section class="setup-card end-panel" id="endPanel" hidden>
-      <p class="section-kicker">GAME COMPLETE</p>
-      <h2>Your world tour is complete!</h2>
-      <p class="end-score" id="finalScore">0 <small>points</small></p>
-      <p class="end-copy" id="finalCopy"></p>
-      <button type="button" class="primary-btn" id="playAgain">Play again <span aria-hidden="true">→</span></button>
-    </section>
-
-    <section class="howto">
-      <div><p class="section-kicker">HOW TO PLAY</p><h2>Notice the details.<br><em>Solve the world.</em></h2></div>
-      <div class="howto-steps">
-        <article><span>01</span><div><h3>Inspect the location</h3><p>Explore the Street View. Read signs, road direction, language, architecture and landscape clues.</p></div></article>
-        <article><span>02</span><div><h3>Place your marker</h3><p>Choose the place you think it is on the world map. You get five rounds.</p></div></article>
-        <article><span>03</span><div><h3>Earn by distance</h3><p>Each guess is scored by real distance from the hidden location. Your final total appears after round five.</p></div></article>
-      </div>
-    </section>
-
-    <footer class="game-footer">
-      <p>Konum havuzu: 5.000 şehir + sitenin 60 destinasyonu. Şehir koordinatları GeoNames tabanlı <a href="https://github.com/joelacus/world-cities" target="_blank" rel="noopener">World Cities</a> veri setinden (CC BY 4.0); ülke adları <a href="https://github.com/umpirsky/country-list" target="_blank" rel="noopener">Country List</a> kaynağından alınmıştır.</p>
-      <a href="./index.html">World's Most Beautiful Places ana sayfası</a>
-    </footer>
   </main>
 
-  <script src="./assets/vendor/leaflet.js"></script>
-  <script src="./konum-verileri.js"></script>
-  <script src="./konum-oyunu-360-v4.js?v=20261215a"></script>
+  <!-- Oyun Sonu Özet Penceresi -->
+  <div class="modal-backdrop" id="summary-modal" role="dialog" aria-modal="true" aria-labelledby="summary-title" hidden>
+    <div class="modal-card">
+      <h2 id="summary-title">Keşif Tamamlandı!</h2>
+      <p class="guess-sub">5 turun sonunda canlı sokak keşif performansın:</p>
+
+      <div class="summary-stats">
+        <div class="summary-stat">
+          <span>TOPLAM PUAN</span>
+          <strong id="final-score">0</strong>
+        </div>
+        <div class="summary-stat">
+          <span>İSABETLİ TUR</span>
+          <strong id="final-hits">0 / 5</strong>
+        </div>
+        <div class="summary-stat">
+          <span>REKOR</span>
+          <strong id="final-best">0</strong>
+        </div>
+      </div>
+
+      <ul class="history-list" id="history-list"></ul>
+
+      <button type="button" class="primary-btn" id="restart-btn">Yeni Oyun Başlat ↻</button>
+    </div>
+  </div>
+  <noscript><p class="noscript-message">Bu oyunu oynayabilmek için tarayıcında JavaScript etkin olmalıdır.</p></noscript>
+  <script src="konum-oyunu.js" defer></script>
 </body>
 </html>
