@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dünyada Neredeyim? — Canlı 360° Sokak Yürüyüşü | World's Most Beautiful Places</title>
+  <meta name="description" content="API anahtarı gerektirmeden gerçek 360 derece sokaklarda yürü, tabelaları ve yolları incele, haritada konumu bul!" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+
+  <!-- Leaflet & Pannellum 360 Viewer -->
+  <link rel="stylesheet" href="/assets/vendor/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css" />
+
+  <style>
+    :root {
+      --bg: #f6f2ea;
+      --surface: #fdfbf7;
+      --surface-alt: #f0ebe1;
+      --border: #e2dacb;
+      --text: #1c1917;
+      --muted: #6b635b;
+      --accent: #b45309;
+      --accent-hover: #92400e;
+      --success: #15803d;
+      --danger: #b91c1c;
+      --shadow: 0 8px 24px rgba(28, 25, 23, 0.06);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 600;
+    }
+
+    .topbar-inner {
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .brand-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: #1c1917;
+      color: #fdfbf7;
+      display: grid;
+      place-items: center;
+      font-size: 0.95rem;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    .nav-links a:hover { color: var(--text); }
+    .nav-links a.active { color: var(--accent); font-weight: 600; }
+
+    .container {
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+    }
+
+    .hud-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .hud-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .hud-label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .hud-value {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .timer-track {
+      height: 5px;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--success);
+      transition: width 0.3s linear, background-color 0.3s ease;
+    }
+
+    .game-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 0 4px rgba(21, 128, 61, 0.18);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .chip-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Canlı 360 Sokak Sahnesi */
+    .street-stage {
+      position: relative;
+      width: 100%;
+      height: 490px;
+      background: #141210;
+      overflow: hidden;
+    }
+
+    #pano-viewer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Özel sokak oku hotspot tasarımı (GeoGuessr tarzı yerde duran yön okları) */
+    .street-arrow-hotspot {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: rgba(253, 251, 247, 0.92);
+      border: 3px solid #b45309;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .street-arrow-hotspot:hover {
+      transform: scale(1.18);
+      background: #f59e0b;
+    }
+
+    .street-arrow-hotspot svg {
+      width: 24px;
+      height: 24px;
+      fill: #1c1917;
+    }
+
+    .stage-loading {
+      position: absolute;
+      inset: 0;
+      background: rgba(20, 18, 16, 0.82);
+      color: #fdfbf7;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      z-index: 25;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .stage-loading[hidden] {
+      display: none;
+    }
+
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border: 3px solid rgba(255,255,255,0.2);
+      border-top-color: #f59e0b;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Canlı Pusula + Sokak Yürüme Paneli */
+    .compass-hud {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 15;
+      background: rgba(20, 18, 16, 0.78);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      pointer-events: none;
+    }
+
+    .walk-bar {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(20, 18, 16, 0.85);
+      backdrop-filter: blur(6px);
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .walk-btn {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .walk-btn:hover:not(:disabled) {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .walk-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .step-badge {
+      color: #f5f5f4;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0 6px;
+      white-space: nowrap;
+    }
+
+    .hint-banner {
+      background: #fef3c7;
+      border-top: 1px solid #fde68a;
+      color: #78350f;
+      padding: 10px 18px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .panel-footer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+
+    /* Sağ Tahmin Paneli */
+    .guess-body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .guess-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .compass-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: #fef3c7;
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .guess-title-row h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    .guess-sub {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .map-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .clear-link {
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
+      font-size: 0.85rem;
+    }
+
+    .clear-link:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    #guess-map {
+      width: 100%;
+      height: 325px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #e5dec9;
+      z-index: 1;
+    }
+
+    .primary-btn {
+      width: 100%;
+      border: none;
+      border-radius: 999px;
+      padding: 14px 20px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--accent);
+      color: #fff;
+      transition: background 0.15s ease;
+    }
+
+    .primary-btn:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .primary-btn:disabled {
+      background: #b8b2a8;
+      cursor: not-allowed;
+    }
+
+    .next-btn {
+      background: #1c1917;
+    }
+
+    .next-btn:hover {
+      background: #292524;
+    }
+
+    .result-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 18, 16, 0.65);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop[hidden] {
+      display: none;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      max-width: 520px;
+      width: 100%;
+      padding: 28px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-card h2 {
+      margin: 0 0 8px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.7rem;
+    }
+
+    .summary-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 18px 0;
+    }
+
+    .summary-stat {
+      background: var(--surface-alt);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .summary-stat span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .summary-stat strong {
+      font-size: 1.25rem;
+    }
+
+    .history-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+
+    .history-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface-alt);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+    }
+
+    @media (max-width: 960px) {
+      .hud-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .game-grid {
+        grid-template-columns: 1fr;
+      }
+      .street-stage {
+        height: 370px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/index.html" class="brand">
+        <span class="brand-badge">✦</span>
+        <span>World's Most Beautiful Places</span>
+      </a>
+      <nav class="nav-links">
+        <a href="/index.html">Home</a>
+        <a href="/countries.html">Countries</a>
+        <a href="/konum-oyunu.html" class="active">Location game</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hud-grid" aria-label="Oyun İstatistikleri">
+      <div class="hud-card">
+        <span class="hud-label">TUR</span>
+        <span class="hud-value" id="hud-round">1 / 5</span>
+      </div>
+      <div class="hud-card">
+        <span class="hud-label">PUAN</span>
+        <span class="hud-value" id="hud-score">0</span>
+      </div>
+      <div class="hud-card">
+        <span class="hud-label">DOĞRU SERİ</span>
+        <span class="hud-value" id="hud-streak">0 / 5</span>
+      </div>
+      <div class="hud-card">
+        <span class="hud-label">REKOR</span>
+        <span class="hud-value" id="hud-best">0</span>
+      </div>
+      <div class="hud-card">
+        <span class="hud-label">KALAN SÜRE</span>
+        <span class="hud-value" id="hud-timer">60 sn</span>
+        <div class="timer-track">
+          <div class="timer-fill" id="timer-fill"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="game-grid">
+      <!-- Sol Panel: Gerçek 360° Sokak Ağı Yürüyüşü -->
+      <article class="panel">
+        <div class="panel-header">
+          <div class="status-pill">
+            <span class="status-dot"></span>
+            <span id="stream-status">CANLI 360° SOKAK AĞI • API ANAHTARSIZ</span>
+          </div>
+          <div class="toolbar-actions">
+            <button type="button" class="chip-btn" id="reset-spawn-btn">Başlangıca Dön</button>
+            <button type="button" class="chip-btn" id="hint-btn">İpucu Al (-400)</button>
+          </div>
+        </div>
+
+        <div class="street-stage" id="street-stage">
+          <div id="pano-viewer"></div>
+
+          <div class="compass-hud" id="compass-hud">Kuzey • 0°</div>
+
+          <div class="stage-loading" id="stage-loading">
+            <div class="spinner"></div>
+            <div id="loading-text">Canlı 360° sokak düğümleri bağlanıyor...</div>
+          </div>
+
+          <div class="walk-bar">
+            <button type="button" class="walk-btn" id="step-back-btn">← Geri Adım</button>
+            <span class="step-badge" id="step-badge">Sokak Noktası 1</span>
+            <button type="button" class="walk-btn" id="step-forward-btn">İleri Yürü →</button>
+          </div>
+        </div>
+
+        <div class="hint-banner" id="hint-banner" hidden></div>
+
+        <div class="panel-footer">
+          <span>Ekrandaki <strong>yön oklarına tıkla</strong> veya <strong>W / ↑</strong> tuşlarıyla sokakta ilerle; fareyle 360° çevir.</span>
+          <span id="distance-walked">Yürünen mesafe: 0 m</span>
+        </div>
+      </article>
+
+      <!-- Sağ Panel: Tahmin Haritası -->
+      <aside class="panel">
+        <div class="guess-body">
+          <div class="guess-title-row">
+            <div class="compass-badge">🧭</div>
+            <div>
+              <span class="hud-label" style="margin:0;color:var(--accent);">SIRADAKİ KEŞİF</span>
+              <h1>Tahminini yap</h1>
+            </div>
+          </div>
+
+          <p class="guess-sub">Sokak işaretleri, dil, trafik yönü, arazi ve mimari ipuçlarına göre haritaya işaret koy.</p>
+
+          <div class="map-meta">
+            <span id="picked-coords">Henüz harita seçilmedi</span>
+            <button type="button" class="clear-link" id="clear-btn" disabled>Temizle</button>
+          </div>
+
+          <div id="guess-map" role="application" aria-label="Tahmin haritası"></div>
+
+          <div class="result-card" id="round-result" hidden></div>
+
+          <button type="button" class="primary-btn" id="submit-btn" disabled>Evet, Tahminimi Gönder →</button>
+          <button type="button" class="primary-btn next-btn" id="next-btn" hidden>Sonraki Tur →</button>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <!-- Oyun Sonu Özet Penceresi -->
+  <div class="modal-backdrop" id="summary-modal" hidden>
+    <div class="modal-card">
+      <h2>Keşif Tamamlandı!</h2>
+      <p class="guess-sub">5 turun sonunda canlı sokak keşif performansın:</p>
+
+      <div class="summary-stats">
+        <div class="summary-stat">
+          <span>TOPLAM PUAN</span>
+          <strong id="final-score">0</strong>
+        </div>
+        <div class="summary-stat">
+          <span>İSABETLİ TUR</span>
+          <strong id="final-hits">0 / 5</strong>
+        </div>
+        <div class="summary-stat">
+          <span>REKOR</span>
+          <strong id="final-best">0</strong>
+        </div>
+      </div>
+
+      <ul class="history-list" id="history-list"></ul>
+
+      <button type="button" class="primary-btn" id="restart-btn">Yeni Oyun Başlat ↻</button>
+    </div>
+  </div>
+
+  <script src="/assets/vendor/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
+
+  <script>
+    (function () {
+      function ensureLeaflet(cb) {
+        if (window.L) return cb();
+        const s = document.createElement("script");
+        s.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+        s.onload = cb;
+        document.head.appendChild(s);
+      }
+
+      ensureLeaflet(initGame);
+
+      function initGame() {
+        const TOTAL_ROUNDS = 5;
+        const ROUND_SECONDS = 60;
+        const BEST_KEY = "riber_live_street_best_v3";
+
+        // API anahtarsız çalışan açık sokak küresel panorama ağı (Panoramax / Mapillary açık uç noktaları + doğrulanmış 360° düğümler)
+        const STREET_SEEDS = [
+          {
+            name: "Lyon — Presqu'île Caddesi, Fransa",
+            region: "Batı Avrupa — Fransızca dükkan tabelaları, taş apartmanlar ve sağdan akan trafik",
+            lat: 45.7640,
+            lng: 4.8357,
+            panoramaxBbox: "4.832,45.761,4.839,45.766",
+            fallbackNodes: [
+              { id: "lyon-1", lat: 45.7640, lng: 4.8357, heading: 15, url: "https://panoramax.openstreetmap.fr/api/pictures/03f5d158-5d1a-485a-9927-449d2730b8d1/hd.jpg" }
+            ]
+          },
+          {
+            name: "Paris — Saint-Germain Bulvarı, Fransa",
+            region: "Batı Avrupa — Geniş bulvarlar, ferforje balkonlar ve yeşil sokak büfeleri",
+            lat: 48.8530,
+            lng: 2.3330,
+            panoramaxBbox: "2.329,48.851,2.337,48.855",
+            fallbackNodes: []
+          },
+          {
+            name: "Marsilya — Eski Liman (Vieux-Port), Fransa",
+            region: "Akdeniz Kıyısı — Liman çevresi, Akdeniz mimarisi ve deniz esintisi",
+            lat: 43.2951,
+            lng: 5.3744,
+            panoramaxBbox: "5.371,43.293,5.378,43.297",
+            fallbackNodes: []
+          },
+          {
+            name: "Bordo (Bordeaux) — Sainte-Catherine Yaya Caddesi, Fransa",
+            region: "Güneybatı Fransa — Kireçtaşı neoklasik cepheler ve tramvay hatları",
+            lat: 44.8378,
+            lng: -0.5792,
+            panoramaxBbox: "-0.583,44.835,-0.575,44.840",
+            fallbackNodes: []
+          },
+          {
+            name: "Strazburg — Grande Île Sokakları, Fransa",
+            region: "Orta Avrupa Sınırı — Yarı ahşap Alsas evleri ve bisiklet yolları",
+            lat: 48.5818,
+            lng: 7.7507,
+            panoramaxBbox: "7.747,48.579,7.754,48.584",
+            fallbackNodes: []
+          },
+          {
+            name: "Nantes — Merkez Meydanı & Tramvay Hattı, Fransa",
+            region: "Atlantik Yakını Batı Avrupa — Modern tramvaylar ve geniş taş meydanlar",
+            lat: 47.2184,
+            lng: -1.5536,
+            panoramaxBbox: "-1.557,47.216,-1.550,47.221",
+            fallbackNodes: []
+          },
+          {
+            name: "Toulouse — Capitole Çevresi, Fransa",
+            region: "Güney Avrupa — Pembe tuğlalı binalar ('La Ville Rose') ve dar sokaklar",
+            lat: 43.6045,
+            lng: 1.4440,
+            panoramaxBbox: "1.440,43.602,1.448,43.607",
+            fallbackNodes: []
+          }
+        ];
+
+        let deck = [];
+        let roundIndex = 0;
+        let streetGraph = []; // O turdaki gerçek sokak koordinatları ve 360° bağlantılı noktalar
+        let currentNodeIdx = 0;
+        let spawnNodeIdx = 0;
+        let totalWalkedMeters = 0;
+
+        let totalScore = 0;
+        let streak = 0;
+        let hitsCount = 0;
+        let bestScore = Number(localStorage.getItem(BEST_KEY) || 0);
+        let timeLeft = ROUND_SECONDS;
+        let timerHandle = null;
+        let hintUsed = false;
+        let submitted = false;
+        let picked = null;
+        let roundHistory = [];
+
+        let viewer = null;
+        let compassInterval = null;
+        let map = null;
+        let guessPin = null;
+        let targetPin = null;
+        let distanceLine = null;
+
+        const dom = {
+          round: document.getElementById("hud-round"),
+          score: document.getElementById("hud-score"),
+          streak: document.getElementById("hud-streak"),
+          best: document.getElementById("hud-best"),
+          timer: document.getElementById("hud-timer"),
+          timerFill: document.getElementById("timer-fill"),
+          streamStatus: document.getElementById("stream-status"),
+          loading: document.getElementById("stage-loading"),
+          loadingText: document.getElementById("loading-text"),
+          compassHud: document.getElementById("compass-hud"),
+          stepBackBtn: document.getElementById("step-back-btn"),
+          stepForwardBtn: document.getElementById("step-forward-btn"),
+          stepBadge: document.getElementById("step-badge"),
+          distanceWalked: document.getElementById("distance-walked"),
+          resetSpawnBtn: document.getElementById("reset-spawn-btn"),
+          hintBtn: document.getElementById("hint-btn"),
+          hintBanner: document.getElementById("hint-banner"),
+          pickedCoords: document.getElementById("picked-coords"),
+          clearBtn: document.getElementById("clear-btn"),
+          submitBtn: document.getElementById("submit-btn"),
+          nextBtn: document.getElementById("next-btn"),
+          resultBox: document.getElementById("round-result"),
+          modal: document.getElementById("summary-modal"),
+          finalScore: document.getElementById("final-score"),
+          finalHits: document.getElementById("final-hits"),
+          finalBest: document.getElementById("final-best"),
+          historyList: document.getElementById("history-list"),
+          restartBtn: document.getElementById("restart-btn")
+        };
+
+        function haversineKm(lat1, lng1, lat2, lng2) {
+          const R = 6371;
+          const rad = (deg) => (deg * Math.PI) / 180;
+          const dLat = rad(lat2 - lat1);
+          const dLng = rad(lng2 - lng1);
+          const a =
+            Math.sin(dLat / 2) ** 2 +
+            Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLng / 2) ** 2;
+          return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        }
+
+        function bearingDeg(lat1, lng1, lat2, lng2) {
+          const rad = (d) => (d * Math.PI) / 180;
+          const deg = (r) => (r * 180) / Math.PI;
+          const y = Math.sin(rad(lng2 - lng1)) * Math.cos(rad(lat2));
+          const x =
+            Math.cos(rad(lat1)) * Math.sin(rad(lat2)) -
+            Math.sin(rad(lat1)) * Math.cos(rad(lat2)) * Math.cos(rad(lng2 - lng1));
+          return (deg(Math.atan2(y, x)) + 360) % 360;
+        }
+
+        function cardinalLabel(deg) {
+          const dirs = ["Kuzey", "Kuzeydoğu", "Doğu", "Güneydoğu", "Güney", "Güneybatı", "Batı", "Kuzeybatı"];
+          const idx = Math.round(((deg % 360) + 360) % 360 / 45) % 8;
+          return dirs[idx];
+        }
+
+        // Açık Panoramax (OpenStreetMap 360° Sokak Görünümü) API'sinden gerçek sıralı 360° sokak karelerini çeker
+        async function fetchLiveStreetSequence(seed) {
+          const apiUrl = `https://api.panoramax.xyz/api/search?bbox=${seed.panoramaxBbox}&limit=35`;
+          const res = await fetch(apiUrl);
+          if (!res.ok) throw new Error("Sokak ağı yanıt vermedi");
+          const geojson = await res.json();
+
+          const features = (geojson.features || []).filter((f) => {
+            const props = f.properties || {};
+            const is360 =
+              props["pers:interior_orientation"]?.field_of_view >= 350 ||
+              props["exif:ProjectionType"] === "equirectangular" ||
+              (f.assets && (f.assets.hd || f.assets.sd));
+            return is360 && f.geometry && Array.isArray(f.geometry.coordinates);
+          });
+
+          // Aynı sokak dizisindeki (sequence) ardışık yürüyüş noktalarını grupla
+          const bySeq = {};
+          for (const f of features) {
+            const seqId =
+              f.collection ||
+              (f.links && f.links.find((l) => l.rel === "collection")?.href) ||
+              "default";
+            if (!bySeq[seqId]) bySeq[seqId] = [];
+            bySeq[seqId].push(f);
+          }
+
+          let bestSeq = Object.values(bySeq).sort((a, b) => b.length - a.length)[0] || features;
+          if (!bestSeq.length) throw new Error("360 sokak düğümü bulunamadı");
+
+          // Kronolojik veya coğrafi sıraya göre diz ki adım adım ileri yürüyebilelim
+          bestSeq.sort((a, b) => {
+            const tA = new Date(a.properties?.datetime || 0).getTime();
+            const tB = new Date(b.properties?.datetime || 0).getTime();
+            return tA - tB;
+          });
+
+          return bestSeq.slice(0, 18).map((f, index) => {
+            const [lng, lat] = f.geometry.coordinates;
+            const imgUrl =
+              f.assets?.hd?.href ||
+              f.assets?.sd?.href ||
+              `https://api.panoramax.xyz/api/pictures/${f.id}/hd.jpg`;
+            const heading = Number(f.properties?.["view:azimuth"] ?? 0);
+            return {
+              id: f.id || `node-${index}`,
+              lat,
+              lng,
+              heading,
+              url: imgUrl
+            };
+          });
+        }
+
+        function createArrowHotspot(hotSpotDiv, args) {
+          hotSpotDiv.classList.add("street-arrow-hotspot");
+          hotSpotDiv.title = args.label;
+          hotSpotDiv.innerHTML = `<svg viewBox="0 0 24 24"><path d="M12 4l-8 8h5v8h6v-8h5z"/></svg>`;
+        }
+
+        function walkToNode(targetIdx, preserveYaw = true) {
+          if (targetIdx < 0 || targetIdx >= streetGraph.length) return;
+
+          const prevNode = streetGraph[currentNodeIdx];
+          const nextNode = streetGraph[targetIdx];
+
+          if (prevNode && nextNode && targetIdx !== currentNodeIdx) {
+            const stepMeters = Math.round(haversineKm(prevNode.lat, prevNode.lng, nextNode.lat, nextNode.lng) * 1000);
+            if (stepMeters > 0 && stepMeters < 500) {
+              totalWalkedMeters += stepMeters;
+            } else {
+              totalWalkedMeters += 12;
+            }
+          }
+
+          const currentYaw = preserveYaw && viewer ? viewer.getYaw() : 0;
+          currentNodeIdx = targetIdx;
+
+          dom.stepBadge.textContent = `Sokak Noktası ${currentNodeIdx + 1} / ${streetGraph.length}`;
+          dom.distanceWalked.textContent = `Yürünen mesafe: ${totalWalkedMeters} m`;
+          dom.stepBackBtn.disabled = currentNodeIdx <= 0;
+          dom.stepForwardBtn.disabled = currentNodeIdx >= streetGraph.length - 1;
+
+          dom.loading.hidden = false;
+          dom.loadingText.textContent = "Adım atılıyor, sokak görünümü güncelleniyor...";
+
+          // Gerçek koordinat yönüne göre ileri ve geri sokak okları yerleştir
+          const hotSpots = [];
+          if (currentNodeIdx < streetGraph.length - 1) {
+            const ahead = streetGraph[currentNodeIdx + 1];
+            const worldBearing = bearingDeg(nextNode.lat, nextNode.lng, ahead.lat, ahead.lng);
+            const relYaw = ((worldBearing - nextNode.heading + 540) % 360) - 180;
+            hotSpots.push({
+              pitch: -12,
+              yaw: relYaw,
+              createTooltipFunc: createArrowHotspot,
+              createTooltipArgs: { label: "İleri Yürü" },
+              clickHandlerFunc: () => walkToNode(currentNodeIdx + 1, true)
+            });
+          }
+
+          if (currentNodeIdx > 0) {
+            const behind = streetGraph[currentNodeIdx - 1];
+            const worldBearing = bearingDeg(nextNode.lat, nextNode.lng, behind.lat, behind.lng);
+            const relYaw = ((worldBearing - nextNode.heading + 540) % 360) - 180;
+            hotSpots.push({
+              pitch: -12,
+              yaw: relYaw,
+              createTooltipFunc: createArrowHotspot,
+              createTooltipArgs: { label: "Geri Adım" },
+              clickHandlerFunc: () => walkToNode(currentNodeIdx - 1, true)
+            });
+          }
+
+          if (viewer && typeof viewer.destroy === "function") {
+            viewer.destroy();
+            viewer = null;
+          }
+
+          viewer = pannellum.viewer("pano-viewer", {
+            type: "equirectangular",
+            panorama: nextNode.url,
+            autoLoad: true,
+            showControls: true,
+            compass: false,
+            yaw: currentYaw,
