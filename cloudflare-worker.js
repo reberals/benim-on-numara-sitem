@@ -44,7 +44,7 @@ export default {
 
     if (path === "/" || path === "") path = "/index.html";
     else if (path.endsWith("/")) path += "index.html";
-    else if (!/\\.[a-z0-9]+$/i.test(path)) path += ".html";
+    else if (!/\.[a-z0-9]+$/i.test(path)) path += ".html";
 
     const asset = await env.ASSETS.fetch(new Request(url.origin + path, request));
     if (asset.status === 404) {
@@ -74,7 +74,7 @@ export default {
       if (request.method !== "HEAD") {
         const sitemapBody = await asset.clone().text();
         const looksLikeXml =
-          /^\\s*<\\?xml\\b[\\s\\S]*?\\?>\\s*<urlset\\b[\\s\\S]*<\\/urlset>\\s*$/i.test(sitemapBody);
+          /^\s*<\?xml\b[\s\S]*?\?>\s*<urlset\b[\s\S]*<\/urlset>\s*$/i.test(sitemapBody);
 
         if (!looksLikeXml) {
           return new Response("Sitemap endpoint did not return a valid XML sitemap.", {
@@ -97,9 +97,9 @@ export default {
 
     // Align legacy .html links with the canonical URL declared by the page.
     // Only same-origin HTML canonicals are redirected; assets and external URLs are untouched.
-    if (request.method !== "HEAD" && /\\.html$/i.test(path)) {
+    if (request.method !== "HEAD" && /\.html$/i.test(path)) {
       const html = await asset.clone().text();
-      const canonicalMatch = html.match(/<link\\b(?=[^>]*\\brel=["']canonical["'])[^>]*\\bhref=["']([^"']+)["'][^>]*>/i);
+      const canonicalMatch = html.match(/<link\b(?=[^>]*\brel=["']canonical["'])[^>]*\bhref=["']([^"']+)["'][^>]*>/i);
       if (canonicalMatch) {
         const canonicalUrl = new URL(canonicalMatch[1], url.origin);
         if (canonicalUrl.origin === url.origin && canonicalUrl.pathname !== url.pathname) {
