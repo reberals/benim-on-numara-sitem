@@ -1970,3 +1970,61 @@ h2 em, h1 em { font-style: italic; color: var(--accent); font-weight: 400; }
   .visual-card img { min-height: 260px; }
   .visual-card figcaption { min-height: 86px; }
 }
+
+
+/* Global responsive guardrails */
+html,
+body {
+  max-width: 100%;
+}
+html,
+body {
+  overflow-x: clip;
+}
+img,
+picture,
+video,
+iframe,
+svg,
+canvas {
+  max-width: 100%;
+}
+main,
+section,
+article,
+aside,
+figure,
+.hero,
+.section,
+.guide,
+.topbar,
+.footer {
+  min-width: 0;
+}
+pre,
+code {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 640px) {
+  .topbar {
+    flex-wrap: wrap;
+  }
+  .brand {
+    max-width: 100%;
+    min-width: 0;
+  }
+  .nav {
+    max-width: 100%;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  .nav a {
+    white-space: normal;
+  }
+  .hero,
+  .section,
+  .guide {
+    max-width: 100%;
+  }
+}
