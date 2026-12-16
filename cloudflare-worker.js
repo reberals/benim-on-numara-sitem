@@ -26,6 +26,7 @@ export default {
     if (path === "/" || path === "") path = "/index.html";
     else if (path.endsWith("/")) path += "index.html";
     else if (!/\.[a-z0-9]+$/i.test(path)) path += ".html";
+
     const asset = await env.ASSETS.fetch(new Request(url.origin + path, request));
     if (asset.status === 404) {
       const missing = await env.ASSETS.fetch(new Request(url.origin + "/404.html", request));
@@ -37,6 +38,21 @@ export default {
         }
       });
     }
+
+    // Align legacy .html links with the canonical URL declared by the page.
+    // Only same-origin HTML canonicals are redirected; assets and external URLs are untouched.
+    if (request.method !== "HEAD" && /\.html$/i.test(path)) {
+      const html = await asset.clone().text();
+      const canonicalMatch = html.match(/<link\b(?=[^>]*\brel=["']canonical["'])[^>]*\bhref=["']([^"']+)["'][^>]*>/i);
+      if (canonicalMatch) {
+        const canonicalUrl = new URL(canonicalMatch[1], url.origin);
+        if (canonicalUrl.origin === url.origin && canonicalUrl.pathname !== url.pathname) {
+          if (!canonicalUrl.search && url.search) canonicalUrl.search = url.search;
+          return Response.redirect(canonicalUrl.toString(), 301);
+        }
+      }
+    }
+
     const headers = new Headers(asset.headers);
     headers.set("Cache-Control", "public, max-age=0, must-revalidate");
     return new Response(asset.body, { status: asset.status, headers });
